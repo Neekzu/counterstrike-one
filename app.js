@@ -1,6 +1,6 @@
-/* counterstrike.one – ohne Abhängigkeiten.
-   Animiert werden nur transform und opacity. Jede Schleife rechnet mit der echten
-   Zeitdifferenz (dt) und schläft, sobald sich nichts mehr bewegt. */
+/* counterstrike.one – Kern: Kanäle, Speicher, Navigation, Hero, Kodex, Einstieg, Atem-Reset, Updates.
+   Ohne Abhängigkeiten. Animiert werden nur transform und opacity. Jede Schleife rechnet mit der
+   echten Zeitdifferenz (dt) und schläft, sobald sich nichts mehr bewegt. */
 (() => {
 'use strict';
 
@@ -13,16 +13,26 @@ const CHANNELS = {
   instagram: null,
 };
 
+/* ---------- Werkzeug ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const usd = (n) => `${Math.round(n).toLocaleString('de-DE')} $`;
+const num = (n, digits = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** Rückwärts gerechnet: Schlaf, 45 Minuten Ruhe, 50 Minuten Match. */
+const lastMatch = ({ up, hours }) => {
+  const [h, m] = up.split(':').map(Number), clock = (t) => { t = ((t % 1440) + 1440) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }, sleep = h * 60 + m - hours * 60;
+  return { start: clock(sleep - 95), end: clock(sleep - 45), sleep: clock(sleep) };
+};
 
 /** rAF-Schleife mit dt in Sekunden. step() gibt false zurück, wenn sie schlafen darf. */
 function loop(step) {
   let id = 0, last = 0;
   const frame = (now) => {
-    const dt = Math.min((now - last) / 1000, .05);
+    const dt = clamp((now - last) / 1000, 0, .05);
     last = now;
     id = step(dt, now) === false ? 0 : requestAnimationFrame(frame);
   };
@@ -32,7 +42,131 @@ function loop(step) {
   };
 }
 
-/* ---------- Navigation ---------- */
+const toastBox = $('[data-toast]');
+let toastTimer = 0;
+function toast(text) {
+  toastBox.textContent = text;
+  toastBox.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastBox.classList.remove('is-on'), 2600);
+}
+/* Eine Meldung gehört zu der Ansicht, in der sie entstanden ist. */
+addEventListener('hashchange', () => { clearTimeout(toastTimer); toastBox.classList.remove('is-on'); });
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* älterer Weg darunter */ }
+  const box = el('textarea', { value: text, className: 'sr' });
+  document.body.append(box); box.select();
+  const ok = document.execCommand('copy');
+  box.remove();
+  return ok;
+}
+
+/* ---------- Speicher: ein Eintrag, nur in diesem Browser ---------- */
+const KEY = 'cs1.v2';
+const fresh = () => ({
+  done: [], notes: {}, badges: [], best: {}, runs: {}, quiz: [], audio: [], kudos: [], goal: '',
+  cross: { shape: 'cross', len: 6, thick: 2, gap: 3, alpha: 255, line: 1, color: '#00FFFF', dot: false },
+  sens: { dpi: 800, sens: 1.25, pad: 45 }, bed: { up: '07:00', hours: 8 },
+  mate: { nick: '', role: 'Flex', map: 'mirage', vibe: 'Suche entspannte Mates', cross: '' },
+  /* Plattform: angemeldetes Konto, Personen, Beiträge, Tageswerte, Grenzen */
+  me: 'gast', people: {}, days: [], earned: {}, coop: { day: '', n: 0 }, vibe: { mood: 'auto', mate: false, pause: 0 },
+  social: { posts: [], comments: [], likes: {}, awards: {}, helpful: {}, reviews: [], reports: [], hidden: [], rules: [] },
+  guard: { packs: 3, minutes: 120, next: null, lock: 0, day: '', opened: 0, used: 0, row: 0 },
+  polls: {}, events: [], cup: { team: '', kind: 'team', checked: false, tips: {} }, cart: [], wish: [], codes: [], votes: { pick: '', keep: [] },
+});
+const data = fresh();
+const sameKind = (a, b) => typeof a === typeof b && Array.isArray(a) === Array.isArray(b) && b !== null;
+(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY)) || {}, first = JSON.parse(localStorage.getItem('cs1.training')) || {};
+    for (const source of [first, saved]) for (const k of Object.keys(data)) if (sameKind(data[k], source[k])) {
+      data[k] = typeof data[k] === 'object' && !Array.isArray(data[k]) ? { ...data[k], ...source[k] } : source[k];
+    }
+    data.done = data.done.filter((n) => n >= 1 && n <= 5);
+    data.badges = data.badges.filter((id) => cs1.BADGES.some((b) => b.id === id));
+  } catch { /* Speicher gesperrt oder beschädigt: ohne Verlauf starten */ }
+})();
+const watchers = [];
+let saveTimer = 0;
+/** Vor der ersten Berührung schreibt die Seite nichts auf das Gerät. */
+const touched = () => navigator.userActivation?.hasBeenActive ?? true;
+const write = () => { clearTimeout(saveTimer); saveTimer = 0; if (!touched()) return; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* gilt dann nur für diesen Besuch */ } };
+/** Merkt sich den Stand und frischt abhängige Anzeigen auf. Regler lösen das gebündelt aus. */
+function save() { if (!saveTimer) saveTimer = setTimeout(write, 120); watchers.forEach((fn) => fn()); }
+addEventListener('pagehide', () => { if (saveTimer > 0) write(); });
+function badge(id) {
+  if (data.badges.includes(id)) return;
+  data.badges.push(id);
+  save();
+  toast(`Neues Badge: ${cs1.BADGES.find((b) => b.id === id).name}`);
+  cs1.emit?.('badge', id);
+}
+/** Löscht alles auf dem Gerät. Nur eine laufende Selbstsperre bleibt, sonst wäre sie mit einem Klick wertlos. */
+async function wipe() {
+  clearTimeout(saveTimer); saveTimer = -1;
+  const { lock } = data.guard, left = fresh(); left.guard.lock = lock;
+  try { localStorage.removeItem(KEY); localStorage.removeItem('cs1.training'); if (lock > Date.now()) localStorage.setItem(KEY, JSON.stringify({ guard: left.guard })); } catch { /* nichts zu löschen */ }
+  /* Schlüssel und Medien liegen in der IndexedDB. Erst wenn sie weg ist, lädt die Seite neu. */
+  await new Promise((yes) => { setTimeout(yes, 900); try { const r = indexedDB.deleteDatabase('cs1'); r.onsuccess = r.onerror = yes; } catch { yes(); } });
+  history.replaceState(null, '', location.pathname + location.search);
+  location.reload();
+}
+
+/* ---------- Bereiche und Adressen ---------- */
+const TITLES = {
+  start: 'we are one', academy: 'Academy', warmup: 'Warmup', mental: 'Mental', community: 'Community', kodex: 'Kodex', feed: 'Feed', live: 'Live', deck: 'Deck', store: 'Store', profil: 'Profil', privat: 'Meine Daten', legal: 'Rechtliches',
+  alle: 'Feed', mein: 'Dein Feed', news: 'CS2-News', reviews: 'Reviews', bilder: 'Bilder', clips: 'Clips', stream: 'Streams ohne Geschrei', events: 'Events', cup: 'cs1 Respect Cup',
+  packs: 'Packs', album: 'Album', duell: 'Deck-Duell', shop: 'Punkte-Shop', merch: 'Merch', code: 'Code einlösen', voting: 'Nächster Druck', partner: 'Partner', quiz: 'Callouts und Eco', schutz: 'Cases und Zufall', grenzen: 'Eigene Grenzen',
+  kaufen: 'Buy-Rechner', crosshair: 'Sens und Crosshair', maps: 'Maps', uebungen: 'Übungen', badges: 'Badges',
+  reaktion: 'Reaktions-Check', aim: 'Aim-Arena', rhythmus: 'Counter-Strafe-Rhythmus', tilt: 'Tilt stoppen', toxicity: 'Umgang mit Toxicity', druck: 'Druck und Cheater-Frust', schlaf: 'Schlaf, Hände, Fokus',
+  einstieg: 'TeamSpeak', mate: 'Mate-Karte', gg: 'GG verschicken', formate: 'Formate',
+};
+const handlers = [], navLinks = $$('.nav a'), subLinks = $$('.sub a');
+let route = null;
+/** fn(route) läuft bei jedem Wechsel. first(name, fn) nur beim ersten Öffnen, so bleibt der Start leicht. */
+const onRoute = (fn) => { handlers.push(fn); if (route) fn(route); };
+const first = (name, fn) => { let did = false; onRoute((r) => { if (!did && (r.view === name || r.panel === name)) { did = true; fn(r); } }); };
+
+/** Aktiven Reiter in der schmalen Ansicht ins Bild holen, ohne die Seite zu bewegen. */
+const center = (view) => $$(`#${view} .sub .wrap, #${view} .tabline`).forEach((row) => {
+  const tab = $('[aria-current]', row);
+  if (tab && row.scrollWidth > row.clientWidth) row.scrollLeft += tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2;
+});
+cs1.center = center;
+const jump = (y) => scrollTo({ top: y, behavior: 'instant' });
+function render(y, focus) {
+  const before = route;
+  route = cs1.resolve(location.hash);
+  cs1.mark(route);
+  const { view, panel } = route;
+  navLinks.forEach((a) => (a.hash === `#${view}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  subLinks.forEach((a) => (a.hash === `#${view}/${panel}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  document.title = `${TITLES[panel] || TITLES[view]} – counterstrike.one`;
+  handlers.forEach((fn) => fn(route));
+  center(view);
+  const sub = $(`#${view} .sub`);
+  if (y !== undefined) jump(y);
+  else if (before?.view !== view) jump(0);
+  else if (sub && before.panel !== panel) { const top = sub.getBoundingClientRect().top + scrollY - $('.bar').offsetHeight; if (scrollY > top) jump(top); }
+  if (focus && before?.view !== view) { const h = $(`#${view} h1`); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+function go(hash) {
+  if (hash === location.hash) { if (hash === '#start') jump(0); return; }
+  history.replaceState({ y: scrollY }, '');
+  history.pushState(null, '', hash);
+  render(undefined, true);
+}
+history.scrollRestoration = 'manual';
+addEventListener('popstate', () => render(history.state?.y ?? 0));
+addEventListener('pagehide', () => history.replaceState({ y: scrollY }, ''));
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if ('skip' in a.dataset) { $('#inhalt').focus(); return; }
+  if (a.dataset.drill) cs1.openDrill(+a.dataset.drill);
+  go(a.hash);
+});
 {
   const toggle = $('.bar__toggle'), nav = $('#nav');
   const setOpen = (open) => {
@@ -41,19 +175,36 @@ function loop(step) {
     toggle.textContent = open ? 'Schließen' : 'Menü';
   };
   toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
-  nav.addEventListener('click', (e) => e.target.closest('a, button') && setOpen(false));
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
-  });
+  nav.addEventListener('click', (e) => e.target.closest('a') && setOpen(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); } });
+}
 
-  const links = new Map($$('a', nav).map((a) => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      const link = links.get(target.id);
-      if (isIntersecting) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
-    }
-  }, { rootMargin: '-45% 0px -54.9% 0px' });
-  links.forEach((_, id) => spy.observe(document.getElementById(id)));
+/* ---------- Große Formen im Seitenkopf: aus einem Pfad gestapelt, Licht wie im Hero von rechts oben ---------- */
+$$('[data-relief]').forEach((svg) => {
+  const d = svg.dataset.relief, layers = [];
+  layers.push(`<path class="relief__shade" d="${d}" transform="translate(-15 13)"/>`);
+  for (let i = 12; i > 0; i--) layers.push(`<path class="relief__side" d="${d}" transform="translate(${-i * .5} ${i * .42})"/>`);
+  layers.push(`<path class="relief__top" d="${d}"/>`);
+  svg.innerHTML = layers.join('');
+});
+
+/* ---------- Startseite: aktueller Stand ---------- */
+{
+  const live = Object.fromEntries($$('[data-live]').map((n) => [n.dataset.live, n])), rest = Object.fromEntries(Object.entries(live).map(([k, n]) => [k, n.textContent]));
+  const paint = () => {
+    const { best, goal, badges, done, kudos, quiz } = data;
+    live.react.textContent = best.react ? `${best.react} ms` : rest.react;
+    live.flick.textContent = best.flick ? `${best.flick} Treffer` : rest.flick;
+    live.rhythm.textContent = best.rhythm !== undefined ? `${best.rhythm} von 10` : rest.rhythm;
+    live.maps.textContent = quiz.length ? `${quiz.length} von 7 sicher` : rest.maps;
+    live.goal.textContent = goal ? 'steht' : rest.goal;
+    live.kudos.textContent = kudos.length ? `${kudos.length} verschickt` : rest.kudos;
+    live.drills.textContent = `${done.length} von 5`;
+    live.badges.textContent = `${badges.length} von 12`;
+    live.bed.textContent = data.bed.set ? `${lastMatch(data.bed).start} Uhr` : rest.bed;
+    $$('[data-best]').forEach((n) => { const b = best[n.dataset.best]; n.textContent = b === undefined ? '' : { react: `${b} ms`, flick: `${b} Treffer`, rhythm: `${b} von 10`, quiz: `${b} von 10` }[n.dataset.best]; });
+  };
+  watchers.push(paint); paint();
 }
 
 /* ---------- Hero: „Die offene Eins“ als räumlicher Körper ----------
@@ -235,6 +386,17 @@ $('[data-joke]').addEventListener('click', (e) => {
   $('.faces').setAttribute('aria-label', heard ? 'Zehn Gesichter: Alle lachen.' : 'Zehn Gesichter: Neun lachen, eins nicht.');
   $('[data-joke-text]').textContent = heard ? 'Zehn von zehn. Jetzt ist er lustig.' : 'Neun von zehn reichen dafür nicht.';
 });
+{
+  const button = $('[data-pledge]'), text = $('[data-pledge-text]');
+  const paint = () => {
+    const on = data.badges.includes('kodex');
+    button.setAttribute('aria-pressed', on);
+    button.textContent = on ? 'Du bist dabei' : 'Ich bin dabei';
+    text.textContent = on ? 'Schön, dass du da bist.' : 'Klingt nach dir?';
+  };
+  button.addEventListener('click', () => { if (data.badges.includes('kodex')) { data.badges = data.badges.filter((b) => b !== 'kodex'); save(); } else badge('kodex'); });
+  watchers.push(paint); paint();
+}
 
 /* ---------- Einstieg ---------- */
 {
@@ -248,327 +410,11 @@ $('[data-joke]').addEventListener('click', (e) => {
 
   for (const [name, channel] of Object.entries(CHANNELS)) {
     if (!channel) continue;
-    const link = Object.assign(document.createElement('a'), { className: 'slots__state', href: channel.url, textContent: channel.text });
+    const link = el('a', { className: 'slots__state', href: channel.url, textContent: channel.text });
     if (channel.url.startsWith('http')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
     $(`[data-channel="${name}"] .slots__state`).replaceWith(link);
   }
 }
-
-/* ---------- Training: Rahmen und Fortschritt ---------- */
-const store = {
-  key: 'cs1.training',
-  data: { done: [], notes: {} },
-  load() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(this.key));
-      if (Array.isArray(saved?.done)) this.data.done = saved.done.filter((n) => n >= 1 && n <= 5);
-      if (saved?.notes && typeof saved.notes === 'object') this.data.notes = saved.notes;
-    } catch { /* Speicher gesperrt oder beschädigt: ohne Verlauf starten */ }
-  },
-  save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch { /* nur für diesen Besuch */ } },
-};
-store.load();
-
-const tabs = $$('[role="tab"]'), drills = $$('.drill'), doneButton = $('[data-done-toggle]');
-let current = 1;
-const onShow = {};
-
-function paintProgress() {
-  const { done } = store.data, bar = $('.progress');
-  tabs.forEach((t, i) => t.classList.toggle('is-done', done.includes(i + 1)));
-  bar.setAttribute('aria-valuenow', done.length);
-  bar.firstElementChild.style.transform = `translateX(${done.length * 20 - 100}%)`;
-  $('[data-done]').textContent = done.length;
-  const isDone = done.includes(current);
-  doneButton.setAttribute('aria-pressed', isDone);
-  doneButton.lastElementChild.textContent = isDone ? 'Geschafft' : 'Als geschafft abhaken';
-}
-function setDone(n, value = true) {
-  const set = new Set(store.data.done);
-  if (value) set.add(n); else set.delete(n);
-  store.data.done = [...set].sort();
-  store.save();
-  paintProgress();
-}
-function openDrill(n, focus) {
-  current = n;
-  tabs.forEach((t, i) => { const on = i + 1 === n; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
-  drills.forEach((d, i) => d.classList.toggle('is-active', i + 1 === n));
-  paintProgress();
-  onShow[n]?.();
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => openDrill(i + 1));
-  t.addEventListener('keydown', (e) => {
-    const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: 4 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    openDrill((to + 5) % 5 + 1, true);
-  });
-});
-doneButton.addEventListener('click', () => setDone(current, !store.data.done.includes(current)));
-$$('[data-goto-drill]').forEach((a) => a.addEventListener('click', () => openDrill(+a.dataset.gotoDrill)));
-
-/* ---------- Übung 1: Crosshair-Höhe ---------- */
-const aim = (() => {
-  /* Maße in Spieleinheiten: Augen- und Kopfhöhe liegen bei etwa 64. */
-  const EYE = 64, FOCAL = 520, HALF = 130, CEIL = 176;
-  const DOORS = [
-    { far: 420, floor: 0, horizon: 235, note: 'Der Boden ist eben, also liegt der Kopf auf deiner Augenhöhe.' },
-    { far: 1150, floor: 0, horizon: 180, note: 'Die Tür ist weiter weg, die Kopfhöhe bleibt trotzdem auf Augenhöhe.' },
-    { far: 620, floor: 44, horizon: 265, note: 'Die Tür steht höher, also muss auch das Crosshair höher.' },
-    { far: 640, floor: -44, horizon: 170, note: 'Es geht nach unten, also muss das Crosshair tiefer.' },
-  ];
-  const scene = $('.aim__scene'), stage = $('[data-aim]'), rail = $('.aim__rail'), range = $('[data-aim-range]'), check = $('[data-aim-check]'), out = $('[data-aim-out]');
-  let index = 0, hits = 0, checked = false;
-
-  const at = (x, y, z, h) => `${(400 + FOCAL * x / z).toFixed(1)},${(h - FOCAL * (y - EYE) / z).toFixed(1)}`;
-  const face = (fill, h, ...pts) => `<polygon fill="${fill}" points="${pts.map((p) => at(...p, h)).join(' ')}"/>`;
-  const target = () => { const d = DOORS[index]; return d.horizon - FOCAL * d.floor / d.far; };
-
-  function build() {
-    const { far, floor, horizon: h } = DOORS[index], near = 60, step = far * .7;
-    let s = face('#2F3D60', h, [-HALF, CEIL, far], [HALF, CEIL, far], [HALF, Math.min(floor, 0), far], [-HALF, Math.min(floor, 0), far]);
-    s += face('#F59E0B', h, [-40, floor, far], [40, floor, far], [40, floor + 114, far], [-40, floor + 114, far]);
-    s += face('#0B1120', h, [-34, floor, far], [34, floor, far], [34, floor + 108, far], [-34, floor + 108, far]);
-    s += face('#22304F', h, [-HALF, CEIL, near], [-HALF, CEIL, far], [-HALF, Math.min(floor, 0), far], [-HALF, -60, near]);
-    s += face('#17223B', h, [HALF, CEIL, near], [HALF, CEIL, far], [HALF, Math.min(floor, 0), far], [HALF, -60, near]);
-    s += face('#0B1120', h, [-HALF, CEIL, near], [HALF, CEIL, near], [HALF, CEIL, far], [-HALF, CEIL, far]);
-    const end = floor ? step : far;
-    if (floor > 0) {
-      s += face('#4A5A80', h, [-HALF, floor, step], [HALF, floor, step], [HALF, floor, far], [-HALF, floor, far]);
-      s += face('#2C3957', h, [-HALF, 0, step], [HALF, 0, step], [HALF, floor, step], [-HALF, floor, step]);
-    }
-    s += face('#3A4768', h, [-HALF, 0, near], [HALF, 0, near], [HALF, 0, end], [-HALF, 0, end]);
-    for (let z = 120; z < end; z += 110) s += face('#33405F', h, [-HALF, 0, z], [HALF, 0, z], [HALF, 0, Math.min(z + 55, end)], [-HALF, 0, Math.min(z + 55, end)]);
-    scene.innerHTML = s;
-  }
-  /* Regler nach rechts = höher. y zählt im Bild von oben. */
-  const height = () => 420 - range.value;
-  const move = () => { rail.style.transform = `translateY(${height() / 4.2}%)`; };
-  function start(i) {
-    index = i; checked = false;
-    range.value = 420 - [330, 330, 330, 90][i];
-    range.disabled = false;
-    rail.classList.remove('is-hit');
-    check.textContent = 'Prüfen';
-    build(); move();
-  }
-  function reset() { hits = 0; start(0); out.textContent = 'Tür 1 von 4'; }
-  range.addEventListener('input', move);
-  const drag = (e) => {
-    if (checked || (e.type === 'pointermove' && !stage.hasPointerCapture(e.pointerId))) return;
-    const box = stage.getBoundingClientRect();
-    range.value = 420 - (e.clientY - box.top) / box.height * 420;
-    move();
-  };
-  stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); drag(e); });
-  stage.addEventListener('pointermove', drag);
-  check.addEventListener('click', () => {
-    if (checked) {
-      if (index === 3) { reset(); return; }
-      start(index + 1);
-      out.textContent = `Tür ${index + 1} von 4`;
-      return;
-    }
-    checked = true;
-    range.disabled = true;
-    const { far, note } = DOORS[index], y = target(), off = height() - y, room = Math.max(FOCAL * 9 / far, 8);
-    const hit = Math.abs(off) <= room;
-    if (hit) hits++;
-    rail.classList.toggle('is-hit', hit);
-    scene.insertAdjacentHTML('beforeend', `<path d="M0 ${y}H800" stroke="#E7ECF5" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>`);
-    const verdict = hit ? 'Sitzt.' : off > 0 ? 'Etwas zu tief.' : 'Etwas zu hoch.';
-    const last = index === 3;
-    if (last && hits >= 3) setDone(1);
-    out.textContent = `${verdict} ${note}${last ? ` Du hast ${hits} von 4 getroffen.` : ''}`;
-    check.textContent = last ? 'Noch mal' : 'Nächste Tür';
-  });
-  return { reset };
-})();
-
-/* ---------- Übung 2: Counter-Strafe ---------- */
-const strafe = (() => {
-  /* Vereinfachtes Laufmodell nach der Source-Engine: Reibung, Beschleunigung, Höchsttempo. */
-  const MAX = 225, FRICTION = 5.2, ACCEL = 5.5, STOP = 80, LIMIT = .34;
-  const stage = $('[data-strafe]'), out = $('[data-strafe-out]'), bar = $('[data-strafe-bar]'), floor = $('[data-strafe-floor]');
-  const cross = $('.strafe__cross'), pins = $$('i', cross), keys = Object.fromEntries($$('[data-key]').map((b) => [b.dataset.key, b]));
-  const down = { a: false, d: false };
-  let v = 0, x = 0, fullAt = -1e9, streak = 0;
-
-  const paint = () => {
-    const share = Math.abs(v) / MAX, gap = 34 + share * 62;
-    pins[0].style.transform = `translateY(${-gap}px)`;
-    pins[1].style.transform = `translateY(${gap}px)`;
-    pins[2].style.transform = `translateX(${-gap}px) rotate(90deg)`;
-    pins[3].style.transform = `translateX(${gap}px) rotate(90deg)`;
-    bar.style.transform = `scaleX(${share})`;
-    floor.style.transform = `translateX(${-(x % 80)}px)`;
-    cross.classList.toggle('is-still', share <= LIMIT);
-  };
-  const run = loop((dt, now) => {
-    /* Feine Teilschritte halten das Ergebnis bei jeder Bildrate gleich. */
-    const n = Math.max(1, Math.ceil(dt / .002)), h = dt / n, dir = down.d - down.a;
-    for (let i = 0; i < n; i++) {
-      const speed = Math.abs(v);
-      if (speed) v *= Math.max(speed - Math.max(speed, STOP) * FRICTION * h, 0) / speed;
-      if (dir) v += dir * clamp(MAX - v * dir, 0, ACCEL * MAX * h);
-      x += v * h;
-    }
-    if (Math.abs(v) > MAX * .9) fullAt = now;
-    paint();
-    return Boolean(dir) || Math.abs(v) > .01;
-  });
-  const press = (k, on) => {
-    if (down[k] === on) return;
-    down[k] = on;
-    keys[k].classList.toggle('is-down', on);
-    run.wake();
-  };
-  const release = () => { press('a', false); press('d', false); };
-  const fire = () => {
-    const share = Math.abs(v) / MAX, ms = Math.round(performance.now() - fullAt);
-    if (ms > 1200) { streak = 0; out.textContent = 'Lauf erst voll an, dann stoppen und schießen.'; return; }
-    if (share > LIMIT) { streak = 0; out.textContent = `Noch ${Math.round(share * 100)} % Tempo. Tippe erst die Gegentaste, dann schießt du genau.`; return; }
-    fullAt = -1e9;
-    if (ms > 260) { streak = 0; out.textContent = `Du stehst, aber erst nach ${ms} ms. Mit der Gegentaste geht es schneller.`; return; }
-    streak++;
-    out.textContent = streak >= 3 ? `Drei saubere Stopps, der letzte in ${ms} ms. Das sitzt.` : `Sauber, in ${ms} ms gestanden. Noch ${3 - streak}.`;
-    if (streak === 3) setDone(2);
-  };
-
-  const keyOf = (e) => ({ a: 'a', arrowleft: 'a', d: 'd', arrowright: 'd', ' ': 'fire' })[e.key.toLowerCase()];
-  const active = () => current === 2 && stage.matches('.is-seen') && !$('dialog[open]');
-  addEventListener('keydown', (e) => {
-    const k = keyOf(e);
-    if (!k || !active() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, [role="tab"]')) return;
-    if (k === 'fire' && e.target.closest('button, a, summary')) return;
-    e.preventDefault();
-    if (e.repeat) return;
-    if (k === 'fire') fire(); else press(k, true);
-  });
-  addEventListener('keyup', (e) => { const k = keyOf(e); if (k === 'a' || k === 'd') press(k, false); });
-  addEventListener('blur', release);
-  for (const k of ['a', 'd']) {
-    keys[k].addEventListener('pointerdown', (e) => { keys[k].setPointerCapture(e.pointerId); press(k, true); });
-    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) keys[k].addEventListener(end, () => press(k, false));
-    keys[k].addEventListener('contextmenu', (e) => e.preventDefault());
-  }
-  keys.fire.addEventListener('pointerdown', fire);
-  keys.fire.addEventListener('click', (e) => { if (e.detail === 0) fire(); });
-  new IntersectionObserver(([e]) => { stage.classList.toggle('is-seen', e.isIntersecting); if (!e.isIntersecting) release(); }, { threshold: .4 }).observe(stage);
-  paint();
-  return { reset() { streak = 0; out.textContent = 'Schaffst du drei saubere Stopps?'; } };
-})();
-
-/* ---------- Übung 3: eine Utility pro Map ---------- */
-const util = (() => {
-  const MAPS = ['Ancient', 'Anubis', 'Cache', 'Dust II', 'Inferno', 'Mirage', 'Nuke'];
-  const form = $('[data-util]'), list = $('[data-util-list]'), out = $('[data-util-out]');
-  $('[data-util-maps]').innerHTML = MAPS.map((m, i) => `<label><input type="radio" name="map" value="${m}"${i ? '' : ' checked'}><span>${m}</span></label>`).join('');
-  function paint() {
-    const { notes } = store.data, saved = MAPS.filter((m) => notes[m]);
-    list.replaceChildren(...saved.map((m) => {
-      const li = document.createElement('li'), name = document.createElement('b'), text = document.createElement('span'), del = document.createElement('button');
-      name.textContent = m;
-      text.textContent = `${notes[m].type}: ${notes[m].note}`;
-      Object.assign(del, { type: 'button', className: 'textbtn', textContent: 'Löschen' });
-      del.setAttribute('aria-label', `Wurf für ${m} löschen`);
-      del.addEventListener('click', () => { delete notes[m]; store.save(); paint(); form.elements.note.focus(); });
-      li.append(name, text, del);
-      return li;
-    }));
-    out.textContent = saved.length ? `${saved.length} von 7 Maps vorbereitet.` : 'Noch kein Wurf notiert.';
-  }
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const { map, type, note } = form.elements;
-    if (!note.value.trim()) { note.value = ''; note.reportValidity(); return; }
-    store.data.notes[map.value] = { type: type.value, note: note.value.trim() };
-    note.value = '';
-    setDone(3);
-    paint();
-  });
-  paint();
-  return { reset: paint };
-})();
-
-/* ---------- Übung 4: ruhige Callouts ---------- */
-const calls = (() => {
-  const SCENES = [
-    { text: 'Du siehst zwei Gegner auf B und einen in Banane.', right: 'Zwei B, einer Banane.', wrong: ['Da sind voll viele, kommt mal alle her!', 'Warum guckt da eigentlich keiner hin?'], why: 'Zahl und Ort reichen. Alle wissen sofort, was los ist.' },
-    { text: 'Du bist raus. Dein Teammitglied spielt allein gegen einen angeschossenen Gegner auf A.', right: 'Einer A, angeschossen. Du machst das.', wrong: ['Links! Nein, rechts! Dreh dich um!', 'Den hätte ich längst gehabt.'], why: 'Einmal ansagen, dann still sein. Jetzt zählen Schritte und Geräusche.' },
-    { text: 'Ihr verliert die dritte Runde in Folge.', right: 'Alles gut. Wir sparen zusammen und kaufen danach.', wrong: ['Einer von denen cheatet doch.', 'Dann spiel ich jetzt eben allein.'], why: 'Ein Plan hilft dem Team mehr als ein Schuldiger.' },
-  ];
-  const sceneBox = $('[data-call-scene]'), box = $('[data-call]'), out = $('[data-call-out]');
-  let index = 0, first = 0;
-  function show(i, focus) {
-    index = i;
-    let clean = true;
-    const { text, right, wrong, why } = SCENES[i];
-    sceneBox.textContent = text;
-    out.textContent = `Situation ${i + 1} von 3`;
-    const options = [...wrong]; options.splice([1, 0, 2][i], 0, right);
-    box.replaceChildren(...options.map((option) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = option;
-      b.addEventListener('click', () => {
-        if (option !== right) { clean = false; b.classList.add('is-wrong'); b.disabled = true; out.textContent = 'Das hilft deinem Team gerade nicht. Versuch es ruhiger.'; return; }
-        if (clean) first++;
-        b.classList.add('is-right');
-        $$('button', box).forEach((o) => { o.disabled = true; });
-        out.textContent = why;
-        const last = i === 2, next = document.createElement('button');
-        if (last) { setDone(4); out.textContent += ` ${first} von 3 direkt getroffen.`; }
-        Object.assign(next, { type: 'button', className: 'call__next', textContent: last ? 'Noch mal' : 'Nächste Situation' });
-        next.addEventListener('click', () => { if (last) first = 0; show(last ? 0 : i + 1, true); });
-        box.append(next);
-        next.focus({ preventScroll: true });
-      });
-      return b;
-    }));
-    if (focus) box.firstElementChild.focus({ preventScroll: true });
-  }
-  show(0);
-  return { reset() { first = 0; show(0); } };
-})();
-
-/* ---------- Übung 5: Eco-Absprache ---------- */
-const eco = (() => {
-  const BONUS = [1400, 1900, 2400, 2900, 3400], FULL = 4500, TOP = 9400;
-  const money = $('[data-eco-range]'), losses = $('[data-eco-loss]'), say = $('[data-eco-say]'), out = $('[data-eco-out]');
-  const usd = (n) => `${n.toLocaleString('de-DE')} $`;
-  function paint() {
-    const now = +money.value, next = now + BONUS[+losses.value];
-    $('[data-eco-money]').textContent = usd(now);
-    $('[data-eco-losses]').textContent = losses.value;
-    $('[data-eco-total]').textContent = `Nach einer gesparten und verlorenen Runde: ${usd(next)}`;
-    $('[data-eco-now]').style.transform = `scaleX(${now / TOP})`;
-    $('[data-eco-next]').style.transform = `scaleX(${next / TOP})`;
-    say.textContent = now >= FULL ? `„Ich hab ${usd(now)} und kann voll kaufen. Wer braucht was?“`
-      : next >= FULL ? `„Ich hab ${usd(now)}. Lasst uns zusammen sparen, nächste Runde hab ich mindestens ${usd(next)}.“`
-      : `„Ich hab ${usd(now)}, nächste Runde ${usd(next)}. Wir sparen zusammen. Kann mir danach jemand droppen?“`;
-  }
-  const change = () => { paint(); out.textContent = 'Gerechnet ohne Ausgaben und Kill-Prämien.'; };
-  money.addEventListener('input', change);
-  losses.addEventListener('input', change);
-  $('[data-eco-copy]').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(say.textContent.slice(1, -1)); out.textContent = 'Kopiert. Noch besser: einfach im Voice sagen.'; }
-    catch { getSelection().selectAllChildren(say); out.textContent = 'Der Satz ist markiert, du kannst ihn jetzt kopieren.'; }
-    setDone(5);
-  });
-  paint();
-  return { reset() { money.value = 2100; losses.value = 1; change(); } };
-})();
-
-$('[data-training-reset]').addEventListener('click', () => {
-  store.data = { done: [], notes: {} };
-  store.save();
-  [aim, strafe, util, calls, eco].forEach((drill) => drill.reset());
-  openDrill(1);
-});
-aim.reset();
-openDrill([1, 2, 3, 4, 5].find((n) => !store.data.done.includes(n)) || 1);
 
 /* ---------- Atem-Reset ---------- */
 {
@@ -650,10 +496,13 @@ openDrill([1, 2, 3, 4, 5].find((n) => !store.data.done.includes(n)) || 1);
     finished = true;
     dialog.classList.add('is-finished');
     phaseText.textContent = 'Geschafft'; count.textContent = '';
+    badge('breath');
+    cs1.emit('atem');
+    cs1.cheer('breath');
     hint.textContent = 'Neue Runde, neuer Kopf.';
     go.textContent = 'Zurück in die Runde';
   }
-  $$('[data-breath-open]').forEach((b) => b.addEventListener('click', () => { reset(); dialog.showModal(); go.focus(); }));
+  document.addEventListener('click', (e) => { if (!e.target.closest('[data-breath-open]')) return; $$('dialog[open]').forEach((d) => d.close()); reset(); dialog.showModal(); go.focus(); });
   go.addEventListener('click', () => { if (finished) dialog.close(); else if (clock) reset(); else start(); });
   $('[data-breath-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', reset);
@@ -666,13 +515,52 @@ openDrill([1, 2, 3, 4, 5].find((n) => !store.data.done.includes(n)) || 1);
   });
 }
 
-/* ---------- Updates filtern ---------- */
-{
-  const items = $$('.feed article'), buttons = $$('[data-filter]');
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    buttons.forEach((o) => o.setAttribute('aria-pressed', o === b));
-    const shown = items.filter((a) => !(a.hidden = b.dataset.filter !== 'alles' && a.dataset.cat !== b.dataset.filter));
-    $('[data-filter-out]').textContent = `${shown.length} Beiträge`;
-  }));
-}
+/* ---------- News: Filter und Suche ---------- */
+first('news', () => {
+  const NAMES = { patchnotes: 'Patchnotes', 'map-pool': 'Map-Pool', fairplay: 'Fairplay', basics: 'Basics' };
+  const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  const outIcon = '<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg>';
+  $('[data-pool]').append(...cs1.MAPS.map((m) => el('li', {}, el('a', { href: `#academy/maps/${m.id}`, textContent: m.name }))));
+
+  const items = cs1.UPDATES.map((u) => {
+    const meta = el('p', { className: 'feed__meta' }, el('span', { textContent: NAMES[u.cat] }));
+    if (u.date) meta.append(el('time', { dateTime: u.date, textContent: u.date.split('-').reverse().join('.') }));
+    const title = el('h3'), text = el('p'), links = el('div', { className: 'feed__links' });
+    if (u.go) { const a = el('a', { href: u.go[0], textContent: u.go[1] }); if (u.go[2]) a.dataset.drill = u.go[2]; links.append(a); }
+    if (u.url) { const a = el('a', { href: u.url, target: '_blank', rel: 'noopener noreferrer', textContent: u.link }); a.insertAdjacentHTML('beforeend', outIcon); links.append(a); }
+    return { u, title, text, node: el('article', {}, meta, el('div', {}, title, text), links), find: plain(`${u.title} ${u.text} ${NAMES[u.cat]} ${u.date ? u.date.split('-').reverse().join('.') : ''}`) };
+  });
+  const none = el('p', { className: 'feed__none', hidden: true });
+  $('[data-feed]').append(...items.map((i) => i.node), none);
+
+  /* Fundstellen markieren. Text bleibt Text, es wird kein HTML aus der Eingabe gebaut. */
+  const paintText = (node, value, words) => {
+    const flat = [...value].map((c) => plain(c)).join('');
+    if (!words.length || flat.length !== value.length) { node.textContent = value; return; }
+    const hot = new Array(value.length).fill(false);
+    for (const w of words) for (let at = flat.indexOf(w); at >= 0; at = flat.indexOf(w, at + 1)) hot.fill(true, at, at + w.length);
+    node.replaceChildren();
+    for (let i = 0; i < value.length;) { let j = i; while (j < value.length && hot[j] === hot[i]) j++; node.append(hot[i] ? el('mark', { textContent: value.slice(i, j) }) : value.slice(i, j)); i = j; }
+  };
+  const field = $('[data-search]'), buttons = $$('[data-filter]'), count = $('[data-filter-out]');
+  let cat = 'alles';
+  const paint = () => {
+    const words = plain(field.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const i of items) {
+      const on = (cat === 'alles' || i.u.cat === cat) && words.every((w) => i.find.includes(w));
+      i.node.hidden = !on;
+      if (on) { shown++; paintText(i.title, i.u.title, words); paintText(i.text, i.u.text, words); }
+    }
+    count.textContent = shown === 1 ? '1 Beitrag' : `${shown} Beiträge`;
+    none.hidden = shown > 0;
+    none.textContent = `Nichts gefunden zu „${field.value.trim()}“. Versuch ein kürzeres Wort oder den Filter „Alles“.`;
+  };
+  field.addEventListener('input', paint);
+  buttons.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.filter; buttons.forEach((o) => o.setAttribute('aria-pressed', o === b)); paint(); }));
+  paint();
+});
+
+Object.assign(cs1, { $, $$, el, clamp, still, loop, usd, num, lastMatch, toast, copy, data, save, badge, wipe, watchers, onRoute, first, go, openDrill() {} });
+render(history.state?.y);
 })();

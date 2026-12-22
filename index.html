@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-view="start">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>counterstrike.one – we are one</title>
-<meta name="description" content="cs1 ist ein respektvoller Ort für Counter-Strike: Spiel, Spaß und Miteinander. Seit 2015, zu Hause auf dem eigenen TeamSpeak-3-Server.">
+<meta name="description" content="cs1 ist ein respektvoller Ort für Counter-Strike: Feed, Events, Academy, Warmup, Sammelkarten und Hilfe gegen Tilt. Ohne Cookies, seit 2015.">
 <!-- Demo-Stand: Beim echten Start diese Zeile und robots.txt anpassen. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0F172A">
@@ -14,8 +14,45 @@
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="platform.css">
+<script>
+/* Bereiche und Unterseiten. Läuft vor dem ersten Bild, damit beim Direktaufruf nichts umspringt. */
+window.cs1 = {
+  ROUTES: {
+    start: [], feed: ['alle', 'mein', 'news', 'reviews', 'bilder', 'clips'], live: ['stream', 'events', 'cup'],
+    academy: ['kaufen', 'crosshair', 'maps', 'uebungen', 'badges'], warmup: ['reaktion', 'aim', 'rhythmus', 'quiz'], deck: ['packs', 'album', 'duell', 'shop'],
+    mental: ['tilt', 'toxicity', 'druck', 'schlaf', 'schutz', 'grenzen'], community: ['einstieg', 'mate', 'gg', 'formate', 'kodex'], store: ['merch', 'code', 'voting', 'partner'],
+    profil: [], privat: [], legal: []
+  },
+  /* Adressen aus früheren Fassungen bleiben gültig. */
+  ALIAS: { top: 'start', cs1: 'start', einstieg: 'community/einstieg', training: 'academy/uebungen', pause: 'mental', kodex: 'community/kodex', updates: 'feed/news' },
+  resolve: function (hash) {
+    var h; try { h = decodeURIComponent(hash.slice(1)); } catch (e) { h = ''; } var p = (this.ALIAS[h] || h).split('/'), view = this.ROUTES[p[0]] ? p[0] : 'start', subs = this.ROUTES[view];
+    /* Bereiche ohne Unterseiten tragen dahinter einen Namen, etwa #profil/mira/karten. */
+    return subs.length ? { view: view, panel: subs.indexOf(p[1]) >= 0 ? p[1] : subs[0], rest: p[2] || '', tab: '' } : { view: view, panel: '', rest: p[1] || '', tab: p[2] || '' };
+  },
+  mark: function (r) { var d = document.documentElement; d.setAttribute('data-view', r.view); d.setAttribute('data-panel', r.panel); }
+};
+document.documentElement.classList.add('js');
+cs1.mark(cs1.resolve(location.hash));
+/* Falls ein Skript ausfällt, wird die Seite trotzdem sichtbar. */
+addEventListener('load', function () { document.documentElement.classList.add('is-ready'); });
+</script>
+<script src="data.js" defer></script>
+<script src="seed.js" defer></script>
 <script src="app.js" defer></script>
+<script src="account.js" defer></script>
+<script src="words.js" defer></script>
+<script src="tools.js" defer></script>
+<script src="arcade.js" defer></script>
+<script src="quiz.js" defer></script>
+<script src="people.js" defer></script>
+<script src="live.js" defer></script>
+<script src="cards.js" defer></script>
+<script src="social.js" defer></script>
+<script src="market.js" defer></script>
+<script src="trust.js" defer></script>
+<script src="home.js" defer></script>
 </head>
 <body>
 
@@ -35,40 +72,89 @@
   <symbol id="out" viewBox="0 0 24 24"><path d="M8 16 17 7M9.500 7H17v7.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<a class="skip" href="#inhalt" data-skip>Zum Inhalt springen</a>
 
 <header class="bar">
-  <a class="brand" href="#top" aria-label="counterstrike.one, zum Seitenanfang">
+  <a class="brand" href="#start" aria-label="counterstrike.one, zur Startseite">
     <svg width="32" height="32" aria-hidden="true"><use href="#mark"/></svg>
     <span>counterstrike<b>.one</b></span>
   </a>
-  <button class="bar__toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
   <nav class="nav" id="nav" aria-label="Hauptnavigation">
-    <a href="#cs1">Über cs1</a>
-    <a href="#kodex">Kodex</a>
-    <a href="#einstieg">Einstieg</a>
-    <a href="#training">Training</a>
-    <a href="#updates">Updates</a>
-    <button class="nav__breath" type="button" data-breath-open>60 Sekunden Pause</button>
+    <a href="#feed">Feed</a>
+    <a href="#live">Live</a>
+    <a href="#academy">Academy</a>
+    <a href="#warmup">Warmup</a>
+    <a href="#deck">Deck</a>
+    <a href="#mental">Mental</a>
+    <a href="#community">Community</a>
+    <a href="#store">Store</a>
   </nav>
+  <button class="bar__breath" type="button" data-breath-open aria-label="60 Sekunden Pause"><i aria-hidden="true"></i><span>60&nbsp;s Pause</span></button>
+  <button class="bar__me" type="button" data-konto aria-label="Konto"><svg class="emblem" width="22" height="22" aria-hidden="true"></svg><span>Gast</span><b>0</b></button>
+  <button class="bar__toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
 </header>
 
 <main id="inhalt" tabindex="-1">
 
-<section class="hero" id="top" aria-labelledby="hero-title">
+<!-- ==================== START ==================== -->
+<div class="view" id="start">
+
+<section class="hero" aria-labelledby="hero-title">
   <canvas class="hero__gl" width="16" height="9" aria-hidden="true"></canvas>
   <svg class="hero__mark" width="600" height="600" aria-hidden="true"><use href="#mark"/></svg>
   <div class="hero__copy">
     <h1 id="hero-title">We are<br>one</h1>
     <p class="hero__lead"><strong>Home of the beloved crazy ones, seit 2015.</strong> cs1 ist ein respektvoller Ort für Counter-Strike. Es geht um Spiel, Spaß und Miteinander.</p>
     <div class="actions">
-      <a class="btn btn--amber" href="#einstieg">So kommst du dazu</a>
-      <a class="btn btn--line" href="#training">Grundlagen trainieren</a>
+      <a class="btn btn--main" href="#warmup">Warmup starten</a>
+      <a class="btn btn--line" href="#community/einstieg">So kommst du dazu</a>
     </div>
   </div>
 </section>
 
-<section class="mission" id="cs1" aria-labelledby="mission-title">
+<section class="today" aria-labelledby="today-title">
+  <div class="wrap">
+    <h2 id="today-title" class="today__hello" data-greeting>Schön, dass du da bist.</h2>
+    <div class="today__grid" data-today></div>
+  </div>
+</section>
+
+<section class="plan" aria-labelledby="plan-title">
+  <div class="wrap">
+    <h2 id="plan-title" class="display">Dein Matchtag</h2>
+    <div class="plan__grid">
+      <div>
+        <h3>Davor</h3>
+        <ul>
+          <li><a href="#warmup/reaktion"><span>Reaktion testen</span><em data-live="react">offen</em></a></li>
+          <li><a href="#warmup/aim"><span>30 Sekunden zielen</span><em data-live="flick">offen</em></a></li>
+          <li><a href="#warmup/rhythmus"><span>Stoppen und schießen</span><em data-live="rhythm">offen</em></a></li>
+          <li><a href="#academy/maps"><span>Map kurz ansehen</span><em data-live="maps">7 Maps</em></a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Dazwischen</h3>
+        <ul>
+          <li><a href="#academy/kaufen"><span>Kaufen oder sparen?</span><em>Rechner</em></a></li>
+          <li><a href="#mental/tilt"><span>Bin ich gerade tilted?</span><em>6 Fragen</em></a></li>
+          <li><button type="button" data-breath-open><span>Einmal durchatmen</span><em>60 s</em></button></li>
+          <li><a href="#mental/druck"><span>Mein Ziel für heute</span><em data-live="goal">wählen</em></a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Danach</h3>
+        <ul>
+          <li><a href="#community/gg"><span>Ein GG verschicken</span><em data-live="kudos">Karte</em></a></li>
+          <li><a href="#academy/uebungen"><span>Eine Übung mitnehmen</span><em data-live="drills">0 von 5</em></a></li>
+          <li><a href="#academy/badges"><span>Badges ansehen</span><em data-live="badges">0 von 12</em></a></li>
+          <li><a href="#mental/schlaf"><span>Wann ist Schluss?</span><em data-live="bed">Rechner</em></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mission" aria-labelledby="mission-title">
   <div class="wrap">
     <h2 id="mission-title" class="display">Wir sind füreinander da und respektieren einander.</h2>
     <div class="mission__text">
@@ -113,7 +199,839 @@
   </div>
 </section>
 
-<section class="kodex" id="kodex" aria-labelledby="kodex-title">
+<section class="vision" aria-labelledby="vision-title">
+  <div class="wrap">
+    <h2 id="vision-title" class="sr">Vision und Werte</h2>
+    <blockquote>Jedes Lebewesen auf unserem Planeten soll am technologischen Fortschritt teilhaben, sei es durch Nutzung, Entwicklung oder Unterstützung.</blockquote>
+    <ul class="values">
+      <li><svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></svg>Positiv</li>
+      <li><svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><path d="M74 26A34 34 0 1 0 84 50" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></svg>Nachhaltig</li>
+    </ul>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="wrap closing__in">
+    <svg width="220" height="220" aria-hidden="true"><use href="#mark"/></svg>
+    <div>
+      <h2 id="closing-title" class="display">Die Mitte ist frei. Für&nbsp;dich.</h2>
+      <a class="btn btn--main" href="#community/einstieg">So kommst du dazu</a>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ==================== FEED ==================== -->
+<div class="view" id="feed">
+<header class="head head--low">
+  <div class="wrap"><h1>Was bei cs1 los ist</h1><p data-greeting></p></div>
+  <nav class="sub" aria-label="Feed"><div class="wrap">
+    <a href="#feed/alle">Alle</a><a href="#feed/mein">Dein Feed</a><a href="#feed/news">CS2-News</a><a href="#feed/reviews">Reviews</a><a href="#feed/bilder">Bilder</a><a href="#feed/clips">Clips</a>
+  </div></nav>
+</header>
+
+<section class="panel" id="p-alle" aria-label="Beiträge">
+  <div class="wrap feedgrid">
+    <div class="feedgrid__main">
+      <form class="compose" data-compose>
+        <div class="compose__row"><span data-me-face></span><label><span class="sr">Dein Beitrag</span><textarea name="text" rows="1" maxlength="500" placeholder="Was war heute gut?"></textarea></label></div>
+        <div class="mod" data-mod hidden></div>
+        <div class="compose__attach" data-attach hidden></div>
+        <fieldset class="chips compose__topics"><legend>Thema</legend><div data-topics></div></fieldset>
+        <div class="compose__foot"><label class="filebtn"><input type="file" accept="image/*,video/*" data-file><span>Bild oder Video</span></label><span class="compose__as">als <b data-as></b></span><span class="compose__len" data-len>500</span><button class="btn btn--main" type="submit" data-send disabled>Posten</button></div>
+      </form>
+      <div class="wishbox">
+        <form data-wish-form><label class="field"><span>Was willst du sehen?</span><input type="search" data-wish autocomplete="off" placeholder="zum Beispiel: Nur ruhige News ohne Turnier-Spoiler"></label></form>
+        <div class="asks" data-asks></div>
+        <ul class="rulelist" data-rules aria-label="Aktive Regeln"></ul>
+      </div>
+      <p class="feedcount" role="status" data-feed-count hidden></p>
+      <div class="stream-list" data-posts></div>
+    </div>
+    <aside class="feedgrid__side">
+      <div class="coop" data-coop></div>
+      <h2>Leute</h2>
+      <ul class="people" data-people></ul>
+      <button class="textbtn" type="button" data-modlog>Deine Meldungen</button>
+      <p class="source">Mira, Tobi und Lotte sind Demo-Konten mit Beispielbeiträgen. Bei CHRISP stehen Sätze aus der cs1-Grundlage.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="panel board" id="p-news" aria-labelledby="board-title">
+  <div class="wrap">
+    <h2 id="board-title" class="display">Was sich in CS2 geändert hat</h2>
+    <div class="board__grid">
+      <aside class="pool" aria-labelledby="pool-title">
+        <h3 id="pool-title">Aktiver Map-Pool</h3>
+        <ul data-pool></ul>
+        <p>Stand 22.12.2026</p>
+      </aside>
+      <div class="board__main">
+        <label class="field search"><span>Suchen</span><input type="search" data-search autocomplete="off" placeholder="zum Beispiel Smoke, Cache oder Geld"></label>
+        <div class="filter" role="group" aria-label="Beiträge filtern">
+          <button type="button" data-filter="alles" aria-pressed="true">Alles</button>
+          <button type="button" data-filter="patchnotes" aria-pressed="false">Patchnotes</button>
+          <button type="button" data-filter="map-pool" aria-pressed="false">Map-Pool</button>
+          <button type="button" data-filter="fairplay" aria-pressed="false">Fairplay</button>
+          <button type="button" data-filter="basics" aria-pressed="false">Basics</button>
+        </div>
+        <p class="board__count" role="status" data-filter-out></p>
+        <div class="feed" data-feed></div>
+        <noscript><p>Die Beiträge brauchen JavaScript.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-reviews" aria-labelledby="rev-title">
+  <div class="wrap feedgrid">
+    <div class="feedgrid__main">
+      <h2 id="rev-title">Ehrliche Meinungen</h2>
+      <p class="lead" data-review-avg></p>
+      <div class="filter" role="group" aria-label="Reviews filtern" data-review-tabs></div>
+      <ul class="reviews" data-reviews></ul>
+    </div>
+    <aside class="feedgrid__side">
+      <form class="reviewform" data-review-form>
+        <h2>Deine Meinung</h2>
+        <fieldset class="chips"><legend>Worum geht es?</legend><div><label><input type="radio" name="cat" value="Maps" checked><span>Maps</span></label><label><input type="radio" name="cat" value="Updates"><span>Updates</span></label><label><input type="radio" name="cat" value="Audio"><span>Audio</span></label><label><input type="radio" name="cat" value="Gear"><span>Gear</span></label></div></fieldset>
+        <label class="field"><span>Titel</span><input type="text" name="title" maxlength="50" autocomplete="off" required></label>
+        <fieldset class="rate"><legend>Sterne</legend><div><label><input type="radio" name="stars" value="1"><span>1</span></label><label><input type="radio" name="stars" value="2"><span>2</span></label><label><input type="radio" name="stars" value="3"><span>3</span></label><label><input type="radio" name="stars" value="4" checked><span>4</span></label><label><input type="radio" name="stars" value="5"><span>5</span></label></div></fieldset>
+        <label class="field"><span>In zwei Sätzen</span><textarea name="text" rows="3" maxlength="240" required></textarea></label>
+        <div class="mod" data-mod hidden></div>
+        <label class="field"><span>Gut</span><input type="text" name="pro" maxlength="60" autocomplete="off"></label>
+        <label class="field"><span>Nicht so gut</span><input type="text" name="con" maxlength="60" autocomplete="off"></label>
+        <button class="btn btn--main" type="submit">Review abgeben</button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<section class="panel" id="p-bilder" aria-labelledby="gal-title">
+  <div class="wrap">
+    <div class="headrow"><h2 id="gal-title">Galerie</h2><label class="filebtn filebtn--main"><input type="file" accept="image/*" data-gallery-file><span>Eigenes Bild hinzufügen</span></label></div>
+    <ul class="gallery" data-gallery></ul>
+    <p class="source">Eigene Bilder werden beim Hochladen neu gezeichnet. Standort und Kameradaten sind danach weg. Alles bleibt auf diesem Gerät.</p>
+  </div>
+</section>
+
+<section class="panel" id="p-clips" aria-labelledby="clips-title">
+  <div class="wrap">
+    <div class="headrow"><h2 id="clips-title">Clips zum Mitdenken</h2><a class="textlink" data-clip-map href="#academy/maps">Die Map dazu ansehen</a></div>
+    <div class="cliproom"><div data-clip-stage></div><div class="cliproom__nav" data-clip-nav></div></div>
+    <div class="headrow headrow--gap"><h2>Deine Clips</h2><label class="filebtn filebtn--main"><input type="file" accept="video/*" data-clip-file><span>Video hinzufügen</span></label></div>
+    <ul class="gallery gallery--clips" data-clip-own></ul>
+  </div>
+</section>
+</div>
+
+<!-- ==================== LIVE ==================== -->
+<div class="view" id="live">
+<header class="head head--low">
+  <div class="wrap"><h1>Zusammen schauen, zusammen spielen</h1><p>Stream, Events und der Respect Cup.</p></div>
+  <nav class="sub" aria-label="Live"><div class="wrap"><a href="#live/stream">Stream</a><a href="#live/events">Events</a><a href="#live/cup">Respect Cup</a></div></nav>
+</header>
+
+<section class="panel" id="p-stream" aria-labelledby="stream-title">
+  <div class="wrap">
+    <div class="headrow"><h2 id="stream-title" data-stream-title>Streams ohne Geschrei</h2><p class="demo-tag">Demo, keine Live-Übertragung</p></div>
+    <div class="streamroom">
+      <div class="streamroom__screen"><div data-stream></div><div class="poll" data-poll></div></div>
+      <aside>
+        <div class="headrow"><h3>Auto-Recap</h3></div>
+        <button class="btn btn--main" type="button" data-recap-go>Recap</button>
+        <ol class="recap" data-recap></ol>
+      </aside>
+    </div>
+    <div class="stands">
+      <div>
+        <h2>Such dir deinen Stehplatz</h2>
+        <p class="lead">Wer in deiner Nähe steht, klingt nah. Zieh dein Zeichen durch den Raum oder tippe auf eine Gruppe.</p>
+        <p class="answer" role="status" data-room-note></p>
+        <button class="btn btn--main" type="button" data-room-sound aria-pressed="false">Raumklang einschalten</button>
+        <p class="source">Der Klang wird im Browser erzeugt und soll nur die Richtung zeigen. Echte Gespräche gibt es im Live-Betrieb. Am besten mit Kopfhörern.</p>
+      </div>
+      <div class="room" data-room-map></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-events" aria-labelledby="ev-title">
+  <div class="wrap">
+    <h2 id="ev-title" class="display">Wann sehen wir uns?</h2>
+    <p class="lead">Beispieltermine für die Demo. Echte Termine folgen, sobald sie feststehen.</p>
+    <ul class="dates" data-events></ul>
+  </div>
+</section>
+
+<section class="panel" id="p-cup" aria-labelledby="cup-title">
+  <div class="wrap">
+    <div class="headrow"><h2 id="cup-title" class="display">cs1 Respect Cup</h2><p class="demo-tag">Beispiel mit erfundenen Teams</p></div>
+    <p class="lead">Acht Teams, drei Runden. Neben dem Ergebnis zählt, wie ihr miteinander umgeht.</p>
+    <div class="cupgrid"><div class="bracket" data-bracket></div><div class="match" data-match aria-live="polite"></div></div>
+    <div class="two cuptwo">
+      <div><h2>Fairplay-Wertung</h2><p class="lead">Nach jedem Match geben beide Teams bis zu fünf Punkte: für Ton, Pünktlichkeit und das GG danach. Höchstens 50.</p><ol class="fairrank" data-fair></ol></div>
+      <div class="cupjoin" data-cup-join></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ==================== ACADEMY ==================== -->
+<div class="view" id="academy">
+<header class="head">
+  <div class="wrap">
+    <h1>Academy</h1>
+    <p>Rechner, Spickzettel und Übungen für Counter-Strike&nbsp;2. Alles läuft in deinem Browser, nichts wird gesendet.</p>
+    <svg class="relief" data-relief="M14 84h22V62h22V40h22V18h22" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg>
+  </div>
+  <nav class="sub" aria-label="Academy"><div class="wrap">
+    <a href="#academy/kaufen">Kaufen</a><a href="#academy/crosshair">Sens &amp; Crosshair</a><a href="#academy/maps">Maps</a><a href="#academy/uebungen">Übungen</a><a href="#academy/badges">Badges</a>
+  </div></nav>
+</header>
+
+<section class="panel" id="p-kaufen" aria-labelledby="buy-title">
+  <div class="wrap">
+    <div class="buy">
+      <form class="buy__in" data-buy>
+        <h2 id="buy-title">Kaufen oder sparen?</h2>
+        <fieldset class="switch"><legend>Seite</legend><div>
+          <label><input type="radio" name="side" value="T" checked><span>T</span></label>
+          <label><input type="radio" name="side" value="CT"><span>CT</span></label>
+        </div></fieldset>
+        <label class="range"><span>Dein Geld <output data-o="money"></output></span><input type="range" name="money" min="0" max="10000" step="50" value="5200"></label>
+        <label class="range"><span>Team im Schnitt <output data-o="team"></output></span><input type="range" name="team" min="0" max="10000" step="50" value="4700"></label>
+        <fieldset class="switch switch--five"><legend>Niederlagen in Folge vor dieser Runde</legend><div>
+          <label><input type="radio" name="streak" value="0"><span>0<small>1.400 $</small></span></label>
+          <label><input type="radio" name="streak" value="1" checked><span>1<small>1.900 $</small></span></label>
+          <label><input type="radio" name="streak" value="2"><span>2<small>2.400 $</small></span></label>
+          <label><input type="radio" name="streak" value="3"><span>3<small>2.900 $</small></span></label>
+          <label><input type="radio" name="streak" value="4"><span>4+<small>3.400 $</small></span></label>
+        </div><p>Darunter steht dein Geld, falls ihr diese Runde verliert.</p></fieldset>
+        <label class="tick"><input type="checkbox" name="last"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span>Letzte Runde der Halbzeit oder Matchball gegen uns</span></label>
+      </form>
+
+      <div class="buy__out" aria-live="polite">
+        <p class="buy__verdict" data-o="verdict"></p>
+        <p class="buy__why" data-o="why"></p>
+        <ul class="bill" data-o="bill"></ul>
+        <p class="bill__sum"><span>Ausgabe <b data-o="cost"></b></span><span>Rest <b data-o="rest"></b></span></p>
+        <div class="fork" aria-label="Geld in der nächsten Runde">
+          <div><span>Verloren</span><b data-o="lose"></b><i><em data-o="losebar"></em></i><small data-o="losenote"></small></div>
+          <div><span>Gewonnen, mindestens</span><b data-o="win"></b><i><em data-o="winbar"></em></i><small data-o="winnote"></small></div>
+        </div>
+        <div class="say"><blockquote data-o="say"></blockquote><button class="btn btn--main" type="button" data-buy-copy>Satz kopieren</button></div>
+      </div>
+    </div>
+    <p class="source">Preise und Geldregeln stammen aus den CS2-Spieldateien vom 16.12.2026. Die Empfehlung ist ein Richtwert ohne Kill-Prämien. Absprachen im Team gehen immer vor.</p>
+  </div>
+</section>
+
+<section class="panel" id="p-crosshair" aria-labelledby="cross-title">
+  <div class="wrap">
+    <div class="studio">
+      <div>
+      <div class="studio__view">
+        <canvas data-x-view width="1200" height="800" role="img" aria-label="Vorschau deines Crosshairs, achtfach vergrößert"></canvas>
+        <figure class="studio__real"><canvas data-x-real width="180" height="180" aria-hidden="true"></canvas><figcaption>Originalgröße</figcaption></figure>
+        <fieldset class="switch switch--float"><legend class="sr">Hintergrund</legend><div>
+          <label><input type="radio" name="xbg" value="dark" checked><span>Dunkel</span></label>
+          <label><input type="radio" name="xbg" value="light"><span>Hell</span></label>
+          <label><input type="radio" name="xbg" value="mix"><span>Gemischt</span></label>
+        </div></fieldset>
+      </div>
+    <div class="code">
+      <pre data-x-code tabindex="0" aria-label="Konsolenbefehle für dein Crosshair"></pre>
+      <div><button class="btn btn--main" type="button" data-x-copy>Befehle kopieren</button><a class="btn btn--line" href="#warmup/aim">In der Aim-Arena testen</a></div>
+      <p>In CS2 die Konsole öffnen, einfügen, Enter. Speichere dir vorher dein altes Crosshair über „Teilen“. Seit dem Update vom 22.09.2026 zählen echte Pixel, darum funktionieren alte Befehle wie <code>cl_crosshairsize</code> nicht mehr. Die Vorschau ist eine Näherung, das letzte Wort hat das Spiel.</p>
+    </div>
+      </div>
+      <form class="studio__form" data-x>
+        <h2 id="cross-title">Crosshair-Studio</h2>
+        <div class="presets" role="group" aria-label="Vorlagen">
+          <button type="button" data-preset="klar">Klein und klar</button><button type="button" data-preset="punkt">Nur Punkt</button><button type="button" data-preset="offen">Offen</button><button type="button" data-preset="eins">Offene Eins</button>
+        </div>
+        <fieldset class="switch"><legend>Form</legend><div>
+          <label><input type="radio" name="shape" value="cross" checked><span>Kreuz</span></label>
+          <label><input type="radio" name="shape" value="t"><span>T-Form</span></label>
+          <label><input type="radio" name="shape" value="dot"><span>Punkt</span></label>
+        </div></fieldset>
+        <div class="studio__sliders">
+          <label class="range"><span>Länge <output data-xo="len"></output></span><input type="range" name="len" min="1" max="24" value="6"></label>
+          <label class="range"><span>Dicke <output data-xo="thick"></output></span><input type="range" name="thick" min="1" max="8" value="2"></label>
+          <label class="range"><span>Gap <output data-xo="gap"></output></span><input type="range" name="gap" min="0" max="20" value="3"></label>
+          <label class="range"><span>Deckkraft <output data-xo="alpha"></output></span><input type="range" name="alpha" min="80" max="255" value="255"></label>
+        </div>
+        <fieldset class="switch"><legend>Kontur</legend><div>
+          <label><input type="radio" name="line" value="0"><span>Keine</span></label>
+          <label><input type="radio" name="line" value="1" checked><span>Voll</span></label>
+          <label><input type="radio" name="line" value="2"><span>Halb</span></label>
+        </div></fieldset>
+        <fieldset class="colors"><legend>Farbe</legend><div>
+          <label style="--c:#00FF00"><input type="radio" name="color" value="#00FF00"><span>Grün</span></label>
+          <label style="--c:#00FFFF"><input type="radio" name="color" value="#00FFFF" checked><span>Cyan</span></label>
+          <label style="--c:#FFFF00"><input type="radio" name="color" value="#FFFF00"><span>Gelb</span></label>
+          <label style="--c:#FF4DFF"><input type="radio" name="color" value="#FF4DFF"><span>Pink</span></label>
+          <label style="--c:#FFFFFF"><input type="radio" name="color" value="#FFFFFF"><span>Weiß</span></label>
+          <label style="--c:#F59E0B"><input type="radio" name="color" value="#F59E0B"><span>cs1-Amber</span></label>
+          <label class="colors__own"><input type="color" name="own" value="#79E3BC" aria-label="Eigene Farbe"></label>
+        </div></fieldset>
+        <label class="tick"><input type="checkbox" name="dot"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span>Punkt in der Mitte</span></label>
+      </form>
+    </div>
+
+    <div class="sens">
+      <form data-sens>
+        <h2>Wie schnell drehst du dich?</h2>
+        <div class="sens__in">
+          <label class="field"><span>DPI der Maus</span><input type="number" name="dpi" min="100" max="32000" step="50" value="800" inputmode="numeric"></label>
+          <label class="field"><span>Sensitivity in CS2</span><input type="number" name="sens" min="0.01" max="8" step="0.01" value="1.25" inputmode="decimal"></label>
+          <label class="field"><span>Breite des Mauspads in cm</span><input type="number" name="pad" min="15" max="120" step="1" value="45" inputmode="numeric"></label>
+        </div>
+      </form>
+      <dl class="sens__out">
+        <div><dt>eDPI</dt><dd data-so="edpi"></dd></div>
+        <div><dt>cm für 360°</dt><dd data-so="cm"></dd></div>
+        <div><dt>cm für 180°</dt><dd data-so="half"></dd></div>
+      </dl>
+      <div class="pad" aria-hidden="true"><div class="pad__mat"><span data-pad="90"><b>90°</b></span><span data-pad="180"><b>180°</b></span><span data-pad="360"><b>360°</b></span></div></div>
+      <p class="feedback" role="status" data-so="note"></p>
+      <h3>Andere DPI, gleiches Gefühl</h3>
+      <ul class="convert" data-so="convert"></ul>
+      <p class="source">Gerechnet mit <code>m_yaw 0.022</code>, dem Standardwert von CS2.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-maps" aria-labelledby="map-title">
+  <div class="wrap">
+    <nav class="mapnav" aria-label="Maps" data-map-nav></nav>
+    <div class="map">
+      <div class="map__board">
+        <svg data-map-svg viewBox="0 0 1000 1000" width="1000" height="1000" role="group" aria-label="Kartenschema"></svg>
+        <p class="map__info" role="status" data-map-info></p>
+      </div>
+      <div class="map__side">
+        <h2 id="map-title" data-map-title></h2>
+        <p class="map__idea" data-map-idea></p>
+        <div class="switch switch--wide" role="group" aria-label="Ansicht">
+          <div><button type="button" data-map-mode="t" aria-pressed="true">T-Seite</button><button type="button" data-map-mode="ct" aria-pressed="false">CT-Seite</button><button type="button" data-map-mode="quiz" aria-pressed="false">Quiz</button></div>
+        </div>
+        <div class="map__plan" data-map-plan></div>
+        <div class="map__error"><h3>Typischer Fehler</h3><p data-map-error></p></div>
+        <div class="map__practice"><h3>Wurf üben</h3><p>Den genauen Standpunkt zeigt dir der offizielle Map-Guide im Pausemenü von CS2. Mit diesen Befehlen wird dein eigener Server zum Übungsplatz, samt Flugbahn.</p><button class="btn btn--line" type="button" data-practice>Übungs-Befehle kopieren</button></div>
+      </div>
+    </div>
+    <p class="source">Eigene, vereinfachte Schemata nach Lage der Spots und Spawns, nicht maßstabsgetreu. Map-Pool Stand 22.12.2026.</p>
+  </div>
+</section>
+
+<section class="panel training" id="p-uebungen" aria-labelledby="training-title">
+  <div class="wrap">
+    <div class="trainer">
+      <div class="trainer__nav">
+        <h2 id="training-title">5 Übungen für deine ersten Matches</h2>
+        <div class="tabs" role="tablist" aria-label="Übungen" aria-orientation="vertical">
+          <button role="tab" type="button" id="tab-1" aria-controls="drill-1" aria-selected="true"><i>1</i><span>Crosshair-Höhe</span></button>
+          <button role="tab" type="button" id="tab-2" aria-controls="drill-2" aria-selected="false" tabindex="-1"><i>2</i><span>Counter-Strafe</span></button>
+          <button role="tab" type="button" id="tab-3" aria-controls="drill-3" aria-selected="false" tabindex="-1"><i>3</i><span>Eine Utility pro Map</span></button>
+          <button role="tab" type="button" id="tab-4" aria-controls="drill-4" aria-selected="false" tabindex="-1"><i>4</i><span>Ruhige Callouts</span></button>
+          <button role="tab" type="button" id="tab-5" aria-controls="drill-5" aria-selected="false" tabindex="-1"><i>5</i><span>Eco-Absprache</span></button>
+        </div>
+        <div class="trainer__progress">
+          <p><b data-done>0</b> von 5 geschafft</p>
+          <div class="progress" role="progressbar" aria-label="Trainingsfortschritt" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+          <button class="textbtn" type="button" data-training-reset>Übungen zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="trainer__stage">
+        <section class="drill" role="tabpanel" id="drill-1" aria-labelledby="tab-1">
+          <h3>Halte das Crosshair auf Kopfhöhe</h3>
+          <p>Zieh das Crosshair dorthin, wo in der Tür ein Kopf wäre. Im Match musst du dann nur noch seitlich korrigieren.</p>
+          <div class="aim" data-aim>
+            <svg class="aim__scene" viewBox="0 0 800 420" width="800" height="420" aria-hidden="true"></svg>
+            <div class="aim__rail"><svg width="64" height="64" aria-hidden="true"><use href="#mark-mono"/></svg></div>
+          </div>
+          <div class="controls">
+            <label class="range"><span>Höhe</span><input type="range" min="0" max="420" value="110" data-aim-range></label>
+            <button class="btn btn--main" type="button" data-aim-check>Prüfen</button>
+          </div>
+          <p class="feedback" role="status" data-aim-out>Tür 1 von 4</p>
+        </section>
+
+        <section class="drill" role="tabpanel" id="drill-2" aria-labelledby="tab-2">
+          <h3>Erst stehen, dann schießen</h3>
+          <p>Halte <kbd>D</kbd>, bis du voll läufst. Lass los, tippe kurz <kbd>A</kbd> und drücke im Stillstand die <kbd>Leertaste</kbd>. Je schneller du bist, desto weiter öffnet sich das Crosshair.</p>
+          <div class="strafe" data-strafe tabindex="0" role="group" aria-label="Übungsfläche. Tasten A, D und Leertaste.">
+            <div class="strafe__floor" aria-hidden="true"><i data-strafe-floor></i></div>
+            <div class="strafe__cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="strafe__meter" aria-hidden="true"><span data-strafe-bar></span></div>
+          </div>
+          <div class="controls controls--keys">
+            <button class="key" type="button" data-key="a" aria-label="Nach links laufen">A</button>
+            <button class="key" type="button" data-key="d" aria-label="Nach rechts laufen">D</button>
+            <button class="key key--wide" type="button" data-key="fire">Schuss</button>
+          </div>
+          <p class="feedback" role="status" data-strafe-out>Schaffst du drei saubere Stopps?</p>
+        </section>
+
+        <section class="drill" role="tabpanel" id="drill-3" aria-labelledby="tab-3">
+          <h3>Eine Granate pro Map reicht für den Anfang</h3>
+          <p>Such dir je Map einen Wurf aus, der deinem Team wirklich hilft. Ideen findest du bei den <a href="#academy/maps">Maps</a>. Übe ihn, bis er ohne Nachdenken sitzt, und schreib ihn hier auf.</p>
+          <form class="util" data-util>
+            <fieldset class="chips"><legend>Map</legend><div data-util-maps></div></fieldset>
+            <fieldset class="chips"><legend>Granate</legend><div>
+              <label><input type="radio" name="type" value="Smoke" checked><span>Smoke</span></label>
+              <label><input type="radio" name="type" value="Flash"><span>Flash</span></label>
+              <label><input type="radio" name="type" value="Molotov"><span>Molotov</span></label>
+              <label><input type="radio" name="type" value="HE"><span>HE</span></label>
+            </div></fieldset>
+            <label class="field"><span>Wo stehst du, wohin geht sie, was bringt sie?</span><input type="text" name="note" maxlength="120" autocomplete="off" required></label>
+            <button class="btn btn--main" type="submit">Wurf merken</button>
+          </form>
+          <ul class="notes" data-util-list></ul>
+          <p class="feedback" role="status" data-util-out>Noch kein Wurf notiert.</p>
+        </section>
+
+        <section class="drill" role="tabpanel" id="drill-4" aria-labelledby="tab-4">
+          <h3>Wo, wie viele, fertig</h3>
+          <p>Ein guter Callout ist kurz und ruhig. Was sagst du?</p>
+          <p class="call__scene" data-call-scene></p>
+          <div class="call" data-call></div>
+          <p class="feedback" role="status" data-call-out>Situation 1 von 3</p>
+        </section>
+
+        <section class="drill" role="tabpanel" id="drill-5" aria-labelledby="tab-5">
+          <h3>Zusammen sparen, zusammen kaufen</h3>
+          <p>Stell dein Geld ein. Du siehst, wie viel du nach einer gesparten und verlorenen Runde hast, und bekommst einen Satz für den Voice.</p>
+          <div class="eco">
+            <div class="eco__in">
+              <label class="range"><span>Dein Geld <output data-eco-money></output></span><input type="range" min="0" max="6000" step="100" value="2100" data-eco-range></label>
+              <label class="range"><span>Verlorene Runden in Folge <output data-eco-losses></output></span><input type="range" min="0" max="4" step="1" value="1" data-eco-loss></label>
+            </div>
+            <div class="eco__bars" aria-hidden="true">
+              <p>Jetzt</p><div><span data-eco-now></span></div>
+              <p>Danach</p><div><span data-eco-next></span></div>
+              <p></p><p class="eco__mark"><span>Full Buy als T, Richtwert 4.600 $</span></p>
+            </div>
+            <p class="sr" role="status" data-eco-total></p>
+            <blockquote data-eco-say></blockquote>
+          </div>
+          <div class="controls"><button class="btn btn--main" type="button" data-eco-copy>Satz kopieren</button></div>
+          <p class="feedback" role="status" data-eco-out>Gerechnet ohne Ausgaben und Kill-Prämien.</p>
+        </section>
+
+        <button class="done" type="button" data-done-toggle aria-pressed="false"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span>Als geschafft abhaken</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-badges" aria-labelledby="badge-title">
+  <div class="wrap">
+    <div class="shelf__head"><h2 id="badge-title"><b data-badge-count>0</b> von 12 Badges</h2><p>Du bekommst sie fürs Ausprobieren und Dranbleiben. Sie erscheinen auch auf deiner <a href="#community/mate">Mate-Karte</a>.</p></div>
+    <ul class="shelf" data-shelf></ul>
+    <div class="wipe"><p>Badges, Bestwerte, Notizen und Karten liegen nur in diesem Browser. Du kannst alles auf einmal löschen.</p><button class="btn btn--line" type="button" data-wipe>Alles löschen</button></div>
+  </div>
+</section>
+</div>
+
+<!-- ==================== WARMUP ==================== -->
+<div class="view" id="warmup">
+<header class="head head--low">
+  <div class="wrap">
+    <h1>Aufwärmen, bevor es ernst wird</h1>
+    <p>Vier kurze Drills, fünf Minuten. Vergleiche dich nur mit dir selbst.</p>
+  </div>
+  <nav class="sub" aria-label="Drills"><div class="wrap">
+    <a href="#warmup/reaktion">Reaktion <em data-best="react"></em></a><a href="#warmup/aim">Aim-Arena <em data-best="flick"></em></a><a href="#warmup/rhythmus">Rhythmus <em data-best="rhythm"></em></a><a href="#warmup/quiz">Callouts &amp; Eco <em data-best="quiz"></em></a>
+  </div></nav>
+</header>
+<section class="panel panel--arcade" id="p-arcade" aria-labelledby="arcade-title">
+  <div class="wrap">
+    <div class="arcade" data-arcade>
+      <canvas data-arcade-canvas width="1320" height="620" aria-hidden="true"></canvas>
+      <div class="arcade__hud" aria-hidden="true"><span data-hud-a></span><span data-hud-b></span></div>
+      <div class="arcade__card" data-arcade-card>
+        <h2 id="arcade-title" data-a-title></h2>
+        <p data-a-text></p>
+        <dl class="arcade__stats" data-a-stats hidden></dl>
+        <p class="arcade__verdict" data-a-verdict role="status"></p>
+        <div class="arcade__actions"><button class="btn btn--main" type="button" data-a-go>Start</button><label class="tick" data-a-real hidden><input type="checkbox"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span>Mit meiner CS2-Sens spielen</span></label></div>
+      </div>
+      <button class="arcade__stop btn btn--line" type="button" data-a-stop hidden>Abbrechen</button>
+    </div>
+    <div class="controls controls--keys arcade__keys" data-a-keys hidden>
+      <button class="key" type="button" data-akey="a" aria-label="Nach links laufen">A</button>
+      <button class="key" type="button" data-akey="d" aria-label="Nach rechts laufen">D</button>
+      <button class="key key--wide" type="button" data-akey="fire">Schuss</button>
+    </div>
+    <div class="arcade__foot">
+      <div><h3>Deine letzten Runden</h3><div class="spark" data-a-spark></div></div>
+      <div><h3>Dein Bildschirm</h3><p class="hz"><b data-hz>–</b> Bilder pro Sekunde</p><p data-a-note></p></div>
+    </div>
+  </div>
+</section>
+<section class="panel" id="p-quiz" aria-label="Callouts und Eco"><div class="wrap"><div class="calls" data-calls></div></div></section>
+</div>
+
+<!-- ==================== DECK ==================== -->
+<div class="view" id="deck">
+<header class="head">
+  <div class="wrap"><h1>Dein cs1 Deck</h1><p>24 gezeichnete Karten zum Sammeln, Zeigen und Spielen. Du bekommst sie fürs Mitmachen, nie für Geld.</p><p class="head__state" data-deck-count></p>
+  <svg class="relief" data-relief="M24 30h42v62H24zM52 14l46 10-13 60" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg></div>
+  <nav class="sub" aria-label="Deck"><div class="wrap"><a href="#deck/packs">Packs</a><a href="#deck/album">Album</a><a href="#deck/duell">Duell</a><a href="#deck/shop">Punkte-Shop</a></div></nav>
+</header>
+<section class="panel" id="p-packs" aria-labelledby="pack-title">
+  <div class="wrap packroom">
+    <div class="packroom__table" data-pack-table></div>
+    <div><h2 id="pack-title">Drei Karten, einmal am Tag gratis</h2><p class="answer" role="status" data-pack-note></p><div class="actions"><button class="btn btn--main" type="button" data-pack-free>Gratis-Pack öffnen</button><button class="btn btn--line" type="button" data-pack-buy>Pack für 100 Punkte</button></div><p><a class="textlink" href="#mental/grenzen">Eigene Grenze ändern</a></p></div>
+  </div>
+  <div class="wrap">
+    <h2 class="gap">Die Chancen, offen auf dem Tisch</h2>
+    <dl class="odds" data-odds></dl>
+    <h2 class="gap">So kommst du an Punkte</h2>
+    <ul class="earn"><li><b>20</b><span>Warmup, bis zu 6-mal am Tag</span></li><li><b>20</b><span>Atem-Reset, bis zu 3-mal</span></li><li><b>15</b><span>Duell, egal wie es ausgeht</span></li><li><b>10</b><span>Beitrag, Review oder Event-Zusage</span></li><li><b>5</b><span>Kommentar</span></li><li><b>30</b><span>Neues Badge</span></li></ul>
+    <p class="source">Danach ist für den Tag Schluss. Mehr spielen bringt nicht mehr Punkte, und nichts verfällt, wenn du mal nicht da bist. Punkte kann man nicht kaufen, verkaufen oder auszahlen.</p>
+  </div>
+</section>
+<section class="panel album" id="p-album" aria-labelledby="album-title">
+  <div class="wrap">
+    <div class="album__top"><div><h2 id="album-title"><b data-album-count>0 / 24</b></h2><p class="lead">Doppelte Karten werden zu Staub. Damit stellst du genau die her, die dir fehlt.</p><p class="album__dust" data-dust></p></div><div class="album__pins"><h3 id="pins">Auf deiner Player Card</h3><ul class="album__show" data-show aria-labelledby="pins"></ul></div></div>
+    <div class="filter" role="group" aria-label="Album filtern" data-album-filter></div>
+    <ul class="album__grid" data-album></ul>
+  </div>
+</section>
+<section class="panel" id="p-duell" aria-label="Deck-Duell"><div class="wrap duel" data-duel></div></section>
+<section class="panel shop" id="p-shop" aria-labelledby="shop-title">
+  <div class="wrap shopgrid">
+    <div class="shopgrid__view"><div data-shop-card></div><p role="status" data-shop-out>Tippe etwas an, dann siehst du es auf deiner Karte.</p></div>
+    <div><div class="headrow"><h2 id="shop-title">Punkte-Shop</h2><p class="shop__points" data-shop-points></p></div><div class="filter" role="group" aria-label="Art" data-shop-tabs></div><ul class="shop__list" data-shop></ul></div>
+  </div>
+</section>
+</div>
+
+<!-- ==================== MENTAL ==================== -->
+<div class="view" id="mental">
+<header class="head">
+  <div class="wrap">
+    <h1>Gutes Spiel fängt im Kopf an</h1>
+    <p>Vier kurze Playbooks für Momente, in denen es kippt. Dazu ein nüchterner Blick auf Cases und Grenzen, die du selbst setzt.</p>
+    <svg class="relief" data-relief="M42 20v66M88 20v66" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg>
+  </div>
+  <nav class="sub" aria-label="Playbooks"><div class="wrap">
+    <a href="#mental/tilt">Tilt stoppen</a><a href="#mental/toxicity">Toxicity</a><a href="#mental/druck">Druck &amp; Cheater-Frust</a><a href="#mental/schlaf">Schlaf, Hände, Fokus</a><a href="#mental/schutz">Cases &amp; Zufall</a><a href="#mental/grenzen">Eigene Grenzen</a>
+  </div></nav>
+</header>
+
+<section class="panel" id="p-tilt" aria-labelledby="tilt-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="tilt-title">Bin ich gerade tilted?</h2>
+      <p class="lead">Tippe an, was gerade stimmt. Sei ehrlich, es sieht niemand außer dir.</p>
+      <div class="ticks" data-tilt></div>
+      <div class="gauge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="answer" role="status" data-tilt-out></p>
+      <button class="btn btn--main" type="button" data-breath-open data-tilt-breath>Atem-Reset starten</button>
+    </div>
+    <div>
+      <h2>Die Drei-Runden-Regel</h2>
+      <ol class="flow">
+        <li><h3>Eine Runde verloren</h3><p>Ein Satz zum Plan, kein Satz zum Fehler. Dann weiter.</p></li>
+        <li><h3>Zwei in Folge</h3><p>In der Freezetime Hände von Maus und Tastatur, einmal lang ausatmen. Danach kauft ihr gemeinsam.</p></li>
+        <li><h3>Drei in Folge</h3><p>Etwas ändern: Seite, Tempo oder Rolle. Wer den Plan ansagt, wechselt.</p></li>
+        <li><h3>Zwei Niederlagen am Stück</h3><p>Match zu Ende spielen, dann 15 Minuten aufstehen. Die nächste Queue läuft nicht weg.</p></li>
+      </ol>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2 class="gap">Sag es so, dass es hilft</h2>
+    <ul class="swaps" data-swaps></ul>
+    <p class="source">Drei Runden und 15 Minuten sind unsere Faustregeln und keine Forschungsergebnisse. Nimm die Zahlen, die für dich passen.</p>
+  </div>
+</section>
+
+<section class="panel" id="p-toxicity" aria-labelledby="tox-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="tox-title">Reden, stummschalten oder melden?</h2>
+      <p class="lead">Zwei, drei Fragen, dann hast du deine Antwort.</p>
+      <div class="tree" data-tree></div>
+    </div>
+    <div>
+      <h2>Du bildest dir das nicht ein</h2>
+      <figure class="hundred"><div data-hundred="76" aria-hidden="true"></div><figcaption><b>76 von 100</b> Erwachsenen in den USA haben 2023 beim Online-Multiplayer innerhalb von sechs Monaten Belästigung erlebt. 2022 waren es noch 86. <a href="https://www.adl.org/resources/report/hate-no-game-hate-and-harassment-online-games-2023" target="_blank" rel="noopener noreferrer">ADL-Umfrage 2023</a></figcaption></figure>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="facts">
+      <li><b>Fast jede zweite</b><p>Testsitzung enthielt Hass oder Belästigung. Getestet wurde unter anderem in Counter-Strike 2, mit Namen, die auf eine Identität hinweisen. Mit der Umfrage oben ist das nicht direkt vergleichbar.</p><a href="https://www.adl.org/resources/press-release/hate-and-harassment-present-almost-half-online-multiplayer-gaming-sessions" target="_blank" rel="noopener noreferrer">ADL-Test, Januar 2025</a></li>
+      <li><b>65 Prozent</b><p>aller Spielenden in Deutschland wurden beim Gaming noch nie beleidigt. Bei denen, die besonders viel online mit anderen spielen, haben es 71 Prozent schon erlebt.</p><a href="https://www.bertelsmann-stiftung.de/doi/10.11586/2025058" target="_blank" rel="noopener noreferrer">Bertelsmann Stiftung, 2025</a></li>
+      <li><b>Nicht das Spiel</b><p>macht Menschen feindselig. Alter, Geschlecht und Umfeld hängen stärker mit solchen Einstellungen zusammen als das Spielen selbst. Hintergründe dazu sammelt auch die bpb.</p><a href="https://www.bpb.de/apuz/294444/toxic-gaming-rassismus-sexismus-und-hate-speech-in-der-spieleszene" target="_blank" rel="noopener noreferrer">bpb, APuZ „Toxic Gaming“</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel" id="p-druck" aria-labelledby="goal-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="goal-title">Ein Ziel, das du selbst in der Hand hast</h2>
+      <p class="lead">K/D und Rating hängen auch von neun anderen ab. Nimm dir für das nächste Match lieber eine Sache vor, die nur an dir liegt.</p>
+      <div class="goals" data-goals></div>
+      <p class="answer" role="status" data-goal-out></p>
+    </div>
+    <div>
+      <h2>Wenn du denkst: Der cheatet doch</h2>
+      <ol class="flow">
+        <li><h3>Weiterspielen</h3><p>Laut beschuldigen ändert nichts und kostet dein Team Konzentration. Vielleicht ist die Person einfach gut.</p></li>
+        <li><h3>Melden</h3><p>Punktetafel öffnen, Namen anklicken, Verdacht melden. Einmal genügt.</p></li>
+        <li><h3>Demo ansehen</h3><p>Lade das Match später unter „Ansehen“ herunter und schau dir die Szene aus der anderen Sicht an. Oft hat dich ein Geräusch oder ein Callout verraten.</p></li>
+        <li><h3>Loslassen</h3><p>Prüfen ist die Aufgabe von Valve. Poste keine Namen. Auch automatische Systeme lagen schon daneben: Im Januar 2026 wurden Banns wieder aufgehoben.</p></li>
+      </ol>
+      <p class="source"><a href="https://help.steampowered.com/faqs/view/2F3F-25EE-2AC6-30E7" target="_blank" rel="noopener noreferrer">Steam-Support zum Melden</a>, <a href="https://www.pcgamesn.com/counter-strike-2/vac-ban-wave-valve-january-2026" target="_blank" rel="noopener noreferrer">PCGamesN zur Bannwelle</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-schlaf" aria-labelledby="bed-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="bed-title">Wann startet dein letztes Match?</h2>
+      <form class="bed" data-bed>
+        <label class="field"><span>Du stehst auf um</span><input type="time" name="up" value="07:00" required></label>
+        <fieldset class="switch"><legend>So lange willst du schlafen</legend><div>
+          <label><input type="radio" name="hours" value="7"><span>7 h</span></label>
+          <label><input type="radio" name="hours" value="8" checked><span>8 h</span></label>
+          <label><input type="radio" name="hours" value="9"><span>9 h</span></label>
+        </div></fieldset>
+      </form>
+      <p class="bed__time" role="status" data-bed-out></p>
+      <p data-bed-note></p>
+      <p class="source">Gerechnet mit 50 Minuten für ein Match und 45 Minuten zum Runterkommen. Für Erwachsene bis 60 empfehlen Schlafmediziner regelmäßig mindestens 7 Stunden, Jüngere brauchen meist mehr. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/" target="_blank" rel="noopener noreferrer">AASM und SRS, 2015</a></p>
+    </div>
+    <div>
+      <h2>20 Sekunden für die Augen</h2>
+      <p class="lead">Alle 20 Minuten 20 Sekunden lang auf etwas schauen, das mindestens 6 Meter weg ist. Das passt gut, wenn du für die Runde schon raus bist.</p>
+      <div class="eyes"><div class="eyes__bar" aria-hidden="true"><i data-eyes-bar></i></div><button class="btn btn--main" type="button" data-eyes>Blick in die Ferne</button><p role="status" data-eyes-out>Such dir jetzt einen Punkt am Fenster.</p></div>
+      <p class="source">In einer kleinen Studie mit 29 Personen gingen Beschwerden durch solche Erinnerungen zurück, danach kamen sie wieder. <a href="https://pubmed.ncbi.nlm.nih.gov/35963776/" target="_blank" rel="noopener noreferrer">PubMed 35963776</a></p>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="facts">
+      <li><b>Hände</b><p>Nach jedem Match einmal loslassen, schütteln, aufstehen. Tut etwas weh oder kribbelt, hör für heute auf. Bleibt es, lass es ärztlich ansehen.</p></li>
+      <li><b>Fokus</b><p>Handy weg, zweiter Monitor aus, Wasser hin. Zwei wache Matches bringen dir mehr als fünf müde.</p></li>
+      <li><b>2 Uhr nachts</b><p>ist keine gute Zeit für eine Aim-Map. Was du heute geübt hast, ist morgen auch noch da.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel" id="p-schutz" aria-labelledby="case-title">
+  <div class="wrap two">
+    <form data-case>
+      <h2 id="case-title">Was ein Case wirklich kostet</h2>
+      <label class="range case__n"><span>Wie viele? <output data-case-label></output></span><input type="range" min="1" max="500" value="100" data-case-n></label>
+      <div class="presets"><button type="button" data-quick="10">10</button><button type="button" data-quick="50">50</button><button type="button" data-quick="100">100</button><button type="button" data-quick="500">500</button></div>
+      <label class="field case__price"><span>Preis je Key in Dollar</span><input type="text" inputmode="decimal" value="2,49" data-case-price></label>
+      <dl class="case__out" aria-live="polite"><div><dt>Das Geld ist sicher weg</dt><dd data-c="cost"></dd></div><div><dt>Chance auf kein einziges Gold</dt><dd data-c="none"></dd></div></dl>
+      <div class="case__bar" aria-hidden="true"><i data-c="bar"></i></div>
+      <p data-c="expect"></p><p data-c="half"></p>
+    </form>
+    <div>
+      <h2>Eins von 385</h2>
+      <div class="case__dots" data-case-dots aria-hidden="true"></div>
+      <ul class="case__odds" data-case-odds></ul>
+      <p class="source">Die Chancen wurden 2017 für die chinesische Version veröffentlicht, 0,26 % ist also etwa eins von 385. Seit März 2026 zeigt CS2 Konten in Deutschland den Inhalt eines Cases vor dem Kauf des Keys. Die Chancen ändern sich dadurch nicht. <a href="https://www.steamdb.com/en/articles/cs2-case-opening-odds-explained" target="_blank" rel="noopener noreferrer">Zu den Chancen</a>, <a href="https://games.gg/counter-strike-2/guides/cs2-x-ray-scanner-explained/" target="_blank" rel="noopener noreferrer">zum X-Ray-Scanner</a></p>
+    </div>
+  </div>
+  <div class="wrap"><div class="promise"><svg viewBox="-10 -4 220 236" aria-hidden="true"><path d="M92 14 182 46v74c0 56-38 92-90 112C40 212 2 176 2 120V46z" fill="#0A6B4E"/><path d="M100 6 190 38v74c0 56-38 92-90 112C48 204 10 168 10 112V38z" fill="#0F172A"/><path d="M86 62 104 50v32M104 126v32M52 108h32M124 108h32" fill="none" stroke="#10B981" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>Bei cs1 wird nicht gezockt</h2><p>Keine Case-Seiten, keine Skin-Wetten, keine Codes dafür, keine Packs gegen Geld. Auch nicht mit Partnern, auch nicht als Witz.</p><a class="btn" href="#mental/grenzen">Eigene Grenze setzen</a></div></div></div>
+</section>
+<section class="panel" id="p-grenzen" aria-labelledby="limit-title">
+  <div class="wrap two">
+    <div>
+      <h2 id="limit-title">Deine Grenze, dein Tempo</h2>
+      <p class="lead" data-limits-now></p>
+      <form class="limits" data-limits>
+        <fieldset class="switch"><legend>Packs am Tag</legend><div><label><input type="radio" name="packs" value="0"><span>0</span></label><label><input type="radio" name="packs" value="1"><span>1</span></label><label><input type="radio" name="packs" value="3"><span>3</span></label><label><input type="radio" name="packs" value="6"><span>6</span></label></div></fieldset>
+        <fieldset class="switch"><legend>Zeit in Warmup und Deck</legend><div><label><input type="radio" name="minutes" value="15"><span>15 Min.</span></label><label><input type="radio" name="minutes" value="30"><span>30 Min.</span></label><label><input type="radio" name="minutes" value="60"><span>60 Min.</span></label><label><input type="radio" name="minutes" value="120"><span>2 Std.</span></label></div></fieldset>
+        <p class="answer" role="status" data-limits-out></p>
+      </form>
+      <h2>Ganz Pause machen</h2>
+      <p class="lead">Danach sind Warmup und Deck wirklich zu. Du kannst die Pause nicht abbrechen, auch nicht durch Löschen deiner Daten.</p>
+      <div class="locks"><div class="actions"><button class="btn btn--line" type="button" data-lock="24">24 Stunden Pause</button><button class="btn btn--line" type="button" data-lock="168">7 Tage Pause</button></div><p role="status" data-lock-state></p></div>
+    </div>
+    <div>
+      <h2>Sechs ehrliche Fragen</h2>
+      <p class="lead">Es geht um Geld, Skins und Cases. Das ist kein Test und keine Diagnose, nur ein Moment zum Hinschauen.</p>
+      <div class="ticks" data-selftest></div>
+      <p class="answer" role="status" data-selftest-out></p>
+    </div>
+  </div>
+</section>
+
+<section class="pause" aria-labelledby="pause-title">
+  <div class="wrap pause__grid">
+    <div class="dial dial--idle" aria-hidden="true"><div class="dial__ticks"></div><div class="dial__disc"></div></div>
+    <div class="pause__copy">
+      <h2 id="pause-title" class="display">Runde weg? Kurz atmen.</h2>
+      <p>Vier Sekunden ein, vier halten, sechs aus. Nach einer Minute geht es zurück ins Spiel.</p>
+      <button class="btn btn--main" type="button" data-breath-open>Atem-Reset starten</button>
+      <p class="pause__note">Der Reset ist eine kurze Pause und keine Behandlung.</p>
+    </div>
+  </div>
+</section>
+
+<section class="help" aria-labelledby="help-title">
+  <div class="wrap">
+    <h2 id="help-title">Wenn es um mehr geht als um ein Match</h2>
+    <p class="lead">Diese Angebote haben nichts mit cs1 zu tun. Sie sind für alle da, kostenlos und anonym.</p>
+    <ul class="help__list">
+      <li><h3>TelefonSeelsorge</h3><p>Rund um die Uhr, auch per Mail und Chat</p><p><a href="tel:08001110111">0800 111 0 111</a><a href="tel:08001110222">0800 111 0 222</a><a href="tel:116123">116 123</a></p></li>
+      <li><h3>Check dein Spiel</h3><p>Wenn Glücksspiel oder Cases zu viel werden. Ein Angebot des BIÖG</p><p><a href="tel:08001372700">0800 1 37 27 00</a><a class="help__web" href="https://www.check-dein-spiel.de" target="_blank" rel="noopener noreferrer">check-dein-spiel.de</a></p></li>
+      <li><h3>Nummer gegen Kummer</h3><p>Für Kinder und Jugendliche, Montag bis Samstag 14 bis 20 Uhr</p><p><a href="tel:116111">116 111</a></p></li>
+      <li><h3>Notruf</h3><p>Wenn jemand in unmittelbarer Gefahr ist</p><p><a href="tel:112">112</a></p></li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<!-- ==================== COMMUNITY ==================== -->
+<div class="view" id="community">
+<header class="head">
+  <div class="wrap">
+    <h1>Dein Platz bei cs1</h1>
+    <p>Unser Zuhause ist TeamSpeak&nbsp;3. Stell dich vor, sag GG und finde Leute, mit denen es Spaß macht.</p>
+    <svg class="relief" data-relief="M10 14h70v44H46L28 76V58H10zM98 36h20v42h-8v14L94 78H72" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg>
+  </div>
+  <nav class="sub" aria-label="Community"><div class="wrap">
+    <a href="#community/einstieg">TeamSpeak</a><a href="#community/mate">Mate-Karte</a><a href="#community/gg">GG verschicken</a><a href="#community/formate">Formate</a><a href="#community/kodex">Kodex</a>
+  </div></nav>
+</header>
+
+<section class="panel" id="p-einstieg" aria-labelledby="join-title">
+  <div class="wrap">
+    <h2 id="join-title">In drei Schritten auf den Server</h2>
+    <div class="join__grid">
+      <ol class="steps">
+        <li><button type="button" data-step="1" aria-pressed="true"><b>1</b><span><strong>TeamSpeak 3 öffnen</strong>Installiere den TeamSpeak-3-Client und verbinde dich mit unserem Server. Gäste sind willkommen.</span></button></li>
+        <li><button type="button" data-step="2" aria-pressed="false"><b>2</b><span><strong>Verifizieren lassen</strong>Sag kurz Hallo. Das Admin-Team begleitet dich durch die Verifizierung.</span></button></li>
+        <li><button type="button" data-step="3" aria-pressed="false"><b>3</b><span><strong>Mitspielen</strong>Komm in eine Spielrunde. Geschlossene Kreise bleiben privat, und das ist völlig in Ordnung.</span></button></li>
+      </ol>
+
+      <figure class="server" data-level="1">
+        <div class="server__head">
+          <svg width="28" height="28" aria-hidden="true"><use href="#mark-mono"/></svg>
+          <span>cs1 / counterstrike.one</span>
+        </div>
+        <ul class="rooms">
+          <li data-room="1"><span>Ankommen</span><em>offen für Gäste</em></li>
+          <li data-room="1"><span>Zusammen chillen</span><em>offen für Gäste</em></li>
+          <li data-room="2"><span>Verifizierung</span><em>mit dem Admin-Team</em></li>
+          <li data-room="3"><span>Spielrunden</span><em>nach der Verifizierung</em></li>
+          <li data-room="9"><span>Geschlossene Kreise</span><em><svg width="16" height="16" aria-hidden="true"><use href="#lock"/></svg>privat</em></li>
+        </ul>
+        <figcaption>Vereinfachtes Schema. Die echten Raumnamen siehst du auf dem Server.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="slots__title">Hier findest du cs1</h3>
+    <!-- Adressen und Links trägt man einmal oben in app.js unter CHANNELS ein. Danach werden die Felder automatisch zu Links. -->
+    <ul class="slots">
+      <li data-channel="teamspeak"><strong>TeamSpeak 3</strong><span class="slots__name">cs1 / counterstrike.one</span><span class="slots__state">Adresse folgt</span></li>
+      <li data-channel="discord"><strong>Discord</strong><span class="slots__name">cs1 / counterstrike.one</span><span class="slots__state">Einladung folgt</span></li>
+      <li data-channel="twitch"><strong>Twitch</strong><span class="slots__name">@counterstrikeone</span><span class="slots__state">Link folgt</span></li>
+      <li data-channel="instagram"><strong>Instagram</strong><span class="slots__name">@counterstrikeone</span><span class="slots__state">Link folgt</span></li>
+    </ul>
+
+    <div class="audio">
+      <div>
+        <h2>Klingt gut, bevor du reinkommst</h2>
+        <div class="ticks" data-audio>
+          <label class="tick"><input type="checkbox" value="mic"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Richtiges Mikrofon</strong>In den TeamSpeak-Optionen unter Aufnahme dein Headset fest auswählen, nicht das Standardgerät.</span></label>
+          <label class="tick"><input type="checkbox" value="ptt"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Push-to-Talk</strong>Der sichere Start. Leg die Taste so, dass du beim Laufen und Werfen trotzdem sprechen kannst.</span></label>
+          <label class="tick"><input type="checkbox" value="vad"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Oder Sprachaktivierung</strong>Stell die Schwelle so ein, dass Tippen und Atmen darunter bleiben und deine normale Stimme darüber liegt.</span></label>
+          <label class="tick"><input type="checkbox" value="echo"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Echo-Check</strong>Headset statt Boxen. Starte in den Optionen den Mikrofontest und hör dir selbst zu.</span></label>
+          <label class="tick"><input type="checkbox" value="nick"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Erkennbarer Nick</strong>Am besten derselbe wie in CS2. Das macht die Verifizierung leichter.</span></label>
+          <label class="tick"><input type="checkbox" value="knock"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Anklopfen</strong>Geschlossene Kreise erst anschreiben, dann joinen. Ein Nein ist nichts Persönliches.</span></label>
+        </div>
+      </div>
+      <div class="mic">
+        <h3>Pegel-Check</h3>
+        <p>Sprich so, wie du im Match sprichst. Laute Momente sollen im hellen Bereich landen.</p>
+        <div class="mic__meter" aria-hidden="true"><i data-mic-bar></i><b data-mic-peak></b></div>
+        <p class="answer" role="status" data-mic-out>Der Browser fragt dich gleich nach dem Mikrofon.</p>
+        <button class="btn btn--main" type="button" data-mic>Mikrofon testen</button>
+        <p class="source">Es wird nichts aufgenommen und nichts gesendet. TeamSpeak kann den Pegel zusätzlich verändern.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-mate" aria-labelledby="mate-title">
+  <div class="wrap cardmaker">
+    <form data-mate>
+      <h2 id="mate-title">Deine Mate-Karte</h2>
+      <p class="lead">Füll aus, was du zeigen magst, und stell dich damit auf TeamSpeak oder Discord vor.</p>
+      <label class="field"><span>Nick</span><input type="text" name="nick" maxlength="20" autocomplete="off" placeholder="Wie heißt du im Spiel?"></label>
+      <fieldset class="chips"><legend>Rolle</legend><div data-mate-roles></div></fieldset>
+      <fieldset class="chips"><legend>Lieblings-Map</legend><div data-mate-maps></div></fieldset>
+      <fieldset class="chips"><legend>Heute</legend><div data-mate-vibes></div></fieldset>
+      <label class="field"><span>Crosshair-Code aus CS2 oder Werte aus dem Studio</span><input type="text" name="cross" maxlength="90" autocomplete="off"></label>
+      <button class="textbtn" type="button" data-mate-studio>Aus dem Crosshair-Studio übernehmen</button>
+    </form>
+    <div class="cardmaker__out">
+      <canvas data-mate-canvas width="1200" height="1500" role="img" aria-label="Vorschau deiner Mate-Karte"></canvas>
+      <div class="actions"><button class="btn btn--main" type="button" data-mate-copy>Text kopieren</button><button class="btn btn--line" type="button" data-mate-save>Bild speichern</button></div>
+      <p class="feedback" role="status" data-mate-out>Die Karte bleibt in diesem Browser gespeichert.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-gg" aria-labelledby="gg-title">
+  <div class="wrap cardmaker">
+    <form data-gg>
+      <h2 id="gg-title">Schick ein GG</h2>
+      <p class="lead">Wer lobt, bekommt bessere Teams. Such den Anlass aus, schreib einen Satz dazu und verschick die Karte.</p>
+      <fieldset class="chips"><legend>Wofür?</legend><div data-gg-kinds></div></fieldset>
+      <label class="field"><span>An wen?</span><input type="text" name="to" maxlength="20" autocomplete="off"></label>
+      <label class="field"><span>Dein Satz, wenn du magst</span><input type="text" name="note" maxlength="90" autocomplete="off"></label>
+    </form>
+    <div class="cardmaker__out">
+      <canvas data-gg-canvas width="1200" height="1200" role="img" aria-label="Vorschau deiner GG-Karte"></canvas>
+      <div class="actions"><button class="btn btn--main" type="button" data-gg-copy>Text kopieren</button><button class="btn btn--line" type="button" data-gg-save>Bild speichern</button></div>
+      <p class="feedback" role="status" data-gg-out>Mit dem Kopieren landet das GG auch auf deiner Wand.</p>
+    </div>
+  </div>
+  <div class="wrap wall">
+    <h2>Deine Wand</h2>
+    <p class="lead">Nur auf diesem Gerät. Hier sammelst du, wem du schon ein GG geschickt hast.</p>
+    <ul data-wall></ul>
+  </div>
+</section>
+
+<section class="panel" id="p-formate" aria-labelledby="format-title">
+  <div class="wrap">
+    <h2 id="format-title" class="display">Streams ohne Geschrei</h2>
+    <p class="lead">Diese Formate sind geplant, Termine gibt es noch keine. Sobald sie feststehen, findest du sie hier und bei @counterstrikeone.</p>
+    <ol class="formats">
+      <li>
+        <svg viewBox="0 0 200 120" width="200" height="120" aria-hidden="true"><g fill="currentColor"><circle cx="24" cy="60" r="16"/><circle cx="62" cy="60" r="16"/><circle cx="100" cy="60" r="16"/><circle cx="138" cy="60" r="16"/></g><circle cx="176" cy="60" r="12" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="9 10"/></svg>
+        <h3>Premier-Abende</h3><p>Fünf Plätze, ein Voice, ein gemeinsames Ziel. Wer neu ist, spielt mit Leuten, die erklären statt schimpfen.</p><em>geplant</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 200 120" width="200" height="120" aria-hidden="true"><path d="M20 60h160" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M60 24v72M124 38v44" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="m150 24 34 0-17 24z" fill="currentColor"/></svg>
+        <h3>Demo-Reviews</h3><p>Ehrlich und nett. Erst zwei Dinge, die gut waren, dann eine Sache zum Üben. Nur mit Demos, die jemand selbst einreicht.</p><em>geplant</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 200 120" width="200" height="120" aria-hidden="true"><path d="M20 20h44v30h40M20 80h44V50M180 20h-44v30h-40M180 80h-44V50M100 50v52" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Respect Cup</h3><p>Ein kleines Turnier, bei dem auch zählt, wie ihr miteinander redet. Die Regeln entstehen gemeinsam mit der Community.</p><em>geplant</em>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel kodex" id="p-kodex" aria-labelledby="kodex-title">
   <div class="wrap">
     <div class="kodex__head">
       <h2 id="kodex-title" class="display">Der cs1-Kodex</h2>
@@ -160,280 +1078,93 @@
       </ul>
     </div>
 
-    <details class="admin">
-      <summary>Admin-Guidelines</summary>
-      <div class="admin__body">
-        <p>Das Community-Admin-Team ist persönlich bekannt und verifiziert. Alle im Team haben sich den Community-Guidelines verpflichtet.</p>
-        <p>Du möchtest Community-Admin werden? Stell dich gern vor. Wir freuen uns, dich kennenzulernen.</p>
-        <p>Gekickt oder gebannt wird nur bei grobem Fehlverhalten.</p>
-      </div>
-    </details>
-  </div>
-</section>
-
-<section class="join" id="einstieg" aria-labelledby="join-title">
-  <div class="wrap">
-    <h2 id="join-title" class="display">In drei Schritten auf den Server</h2>
-    <div class="join__grid">
-      <ol class="steps">
-        <li><button type="button" data-step="1" aria-pressed="true"><b>1</b><span><strong>TeamSpeak 3 öffnen</strong>Installiere den TeamSpeak-3-Client und verbinde dich mit unserem Server. Gäste sind willkommen.</span></button></li>
-        <li><button type="button" data-step="2" aria-pressed="false"><b>2</b><span><strong>Verifizieren lassen</strong>Sag kurz Hallo. Das Admin-Team begleitet dich durch die Verifizierung.</span></button></li>
-        <li><button type="button" data-step="3" aria-pressed="false"><b>3</b><span><strong>Mitspielen</strong>Komm in eine Spielrunde. Geschlossene Kreise bleiben privat, und das ist völlig in Ordnung.</span></button></li>
-      </ol>
-
-      <figure class="server" data-level="1">
-        <div class="server__head">
-          <svg width="28" height="28" aria-hidden="true"><use href="#mark-mono"/></svg>
-          <span>cs1 / counterstrike.one</span>
-        </div>
-        <ul class="rooms">
-          <li data-room="1"><span>Ankommen</span><em>offen für Gäste</em></li>
-          <li data-room="1"><span>Zusammen chillen</span><em>offen für Gäste</em></li>
-          <li data-room="2"><span>Verifizierung</span><em>mit dem Admin-Team</em></li>
-          <li data-room="3"><span>Spielrunden</span><em>nach der Verifizierung</em></li>
-          <li data-room="9"><span>Geschlossene Kreise</span><em><svg width="16" height="16" aria-hidden="true"><use href="#lock"/></svg>privat</em></li>
-        </ul>
-        <figcaption>Vereinfachtes Schema. Die echten Raumnamen siehst du auf dem Server.</figcaption>
-      </figure>
+    <div class="pledge">
+      <p data-pledge-text>Klingt nach dir?</p>
+      <button class="btn btn--main" type="button" data-pledge aria-pressed="false">Ich bin dabei</button>
     </div>
 
-    <h3 class="slots__title">Hier findest du cs1</h3>
-    <!-- Adressen und Links trägt man einmal in app.js unter CHANNELS ein. Danach werden die Felder automatisch zu Links. -->
-    <ul class="slots">
-      <li data-channel="teamspeak"><strong>TeamSpeak 3</strong><span class="slots__name">cs1 / counterstrike.one</span><span class="slots__state">Adresse folgt</span></li>
-      <li data-channel="discord"><strong>Discord</strong><span class="slots__name">cs1 / counterstrike.one</span><span class="slots__state">Einladung folgt</span></li>
-      <li data-channel="twitch"><strong>Twitch</strong><span class="slots__name">@counterstrikeone</span><span class="slots__state">Link folgt</span></li>
-      <li data-channel="instagram"><strong>Instagram</strong><span class="slots__name">@counterstrikeone</span><span class="slots__state">Link folgt</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="training" id="training" aria-labelledby="training-title">
-  <div class="wrap">
-    <div class="training__head">
-      <h2 id="training-title" class="display">5 Übungen für deine ersten Matches</h2>
-      <p>Probier sie direkt hier aus. Dein Fortschritt bleibt nur in diesem Browser gespeichert.</p>
-    </div>
-
-    <div class="trainer">
-      <div class="trainer__nav">
-        <div class="tabs" role="tablist" aria-label="Übungen" aria-orientation="vertical">
-          <button role="tab" type="button" id="tab-1" aria-controls="drill-1" aria-selected="true"><i>1</i><span>Crosshair-Höhe</span></button>
-          <button role="tab" type="button" id="tab-2" aria-controls="drill-2" aria-selected="false" tabindex="-1"><i>2</i><span>Counter-Strafe</span></button>
-          <button role="tab" type="button" id="tab-3" aria-controls="drill-3" aria-selected="false" tabindex="-1"><i>3</i><span>Eine Utility pro Map</span></button>
-          <button role="tab" type="button" id="tab-4" aria-controls="drill-4" aria-selected="false" tabindex="-1"><i>4</i><span>Ruhige Callouts</span></button>
-          <button role="tab" type="button" id="tab-5" aria-controls="drill-5" aria-selected="false" tabindex="-1"><i>5</i><span>Eco-Absprache</span></button>
-        </div>
-        <div class="trainer__progress">
-          <p><b data-done>0</b> von 5 geschafft</p>
-          <div class="progress" role="progressbar" aria-label="Trainingsfortschritt" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
-          <button class="textbtn" type="button" data-training-reset>Fortschritt zurücksetzen</button>
-        </div>
-      </div>
-
-      <div class="trainer__stage">
-        <section class="drill" role="tabpanel" id="drill-1" aria-labelledby="tab-1">
-          <h3>Halte das Crosshair auf Kopfhöhe</h3>
-          <p>Zieh das Crosshair dorthin, wo in der Tür ein Kopf wäre. Im Match musst du dann nur noch seitlich korrigieren.</p>
-          <div class="aim" data-aim>
-            <svg class="aim__scene" viewBox="0 0 800 420" width="800" height="420" aria-hidden="true"></svg>
-            <div class="aim__rail"><svg width="64" height="64" aria-hidden="true"><use href="#mark-mono"/></svg></div>
-          </div>
-          <div class="controls">
-            <label class="range"><span>Höhe</span><input type="range" min="0" max="420" value="110" data-aim-range></label>
-            <button class="btn btn--amber" type="button" data-aim-check>Prüfen</button>
-          </div>
-          <p class="feedback" role="status" data-aim-out>Tür 1 von 4</p>
-        </section>
-
-        <section class="drill" role="tabpanel" id="drill-2" aria-labelledby="tab-2">
-          <h3>Erst stehen, dann schießen</h3>
-          <p>Halte <kbd>D</kbd>, bis du voll läufst. Lass los, tippe kurz <kbd>A</kbd> und drücke im Stillstand die <kbd>Leertaste</kbd>. Je schneller du bist, desto weiter öffnet sich das Crosshair.</p>
-          <div class="strafe" data-strafe tabindex="0" role="group" aria-label="Übungsfläche. Tasten A, D und Leertaste.">
-            <div class="strafe__floor" aria-hidden="true"><i data-strafe-floor></i></div>
-            <div class="strafe__cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="strafe__meter" aria-hidden="true"><span data-strafe-bar></span></div>
-          </div>
-          <div class="controls controls--keys">
-            <button class="key" type="button" data-key="a" aria-label="Nach links laufen">A</button>
-            <button class="key" type="button" data-key="d" aria-label="Nach rechts laufen">D</button>
-            <button class="key key--wide" type="button" data-key="fire">Schuss</button>
-          </div>
-          <p class="feedback" role="status" data-strafe-out>Schaffst du drei saubere Stopps?</p>
-        </section>
-
-        <section class="drill" role="tabpanel" id="drill-3" aria-labelledby="tab-3">
-          <h3>Eine Granate pro Map reicht für den Anfang</h3>
-          <p>Such dir je Map einen Wurf aus, der deinem Team wirklich hilft. Übe ihn, bis er ohne Nachdenken sitzt, und schreib ihn hier auf.</p>
-          <form class="util" data-util>
-            <fieldset class="chips"><legend>Map</legend><div data-util-maps></div></fieldset>
-            <fieldset class="chips"><legend>Granate</legend><div>
-              <label><input type="radio" name="type" value="Smoke" checked><span>Smoke</span></label>
-              <label><input type="radio" name="type" value="Flash"><span>Flash</span></label>
-              <label><input type="radio" name="type" value="Molotov"><span>Molotov</span></label>
-              <label><input type="radio" name="type" value="HE"><span>HE</span></label>
-            </div></fieldset>
-            <label class="field"><span>Wo stehst du, wohin geht sie, was bringt sie?</span><input type="text" name="note" maxlength="120" autocomplete="off" required></label>
-            <button class="btn btn--amber" type="submit">Wurf merken</button>
-          </form>
-          <ul class="notes" data-util-list></ul>
-          <p class="feedback" role="status" data-util-out>Noch kein Wurf notiert.</p>
-        </section>
-
-        <section class="drill" role="tabpanel" id="drill-4" aria-labelledby="tab-4">
-          <h3>Wo, wie viele, fertig</h3>
-          <p>Ein guter Callout ist kurz und ruhig. Was sagst du?</p>
-          <p class="call__scene" data-call-scene></p>
-          <div class="call" data-call></div>
-          <p class="feedback" role="status" data-call-out>Situation 1 von 3</p>
-        </section>
-
-        <section class="drill" role="tabpanel" id="drill-5" aria-labelledby="tab-5">
-          <h3>Zusammen sparen, zusammen kaufen</h3>
-          <p>Stell dein Geld ein. Du siehst, wie viel du nach einer gesparten und verlorenen Runde hast, und bekommst einen Satz für den Voice.</p>
-          <div class="eco">
-            <div class="eco__in">
-              <label class="range"><span>Dein Geld <output data-eco-money></output></span><input type="range" min="0" max="6000" step="100" value="2100" data-eco-range></label>
-              <label class="range"><span>Verlorene Runden in Folge <output data-eco-losses></output></span><input type="range" min="0" max="4" step="1" value="1" data-eco-loss></label>
-            </div>
-            <div class="eco__bars" aria-hidden="true">
-              <p>Jetzt</p><div><span data-eco-now></span></div>
-              <p>Danach</p><div><span data-eco-next></span></div>
-              <p></p><p class="eco__mark"><span>Full-Buy, Richtwert 4.500 $</span></p>
-            </div>
-            <p class="sr" role="status" data-eco-total></p>
-            <blockquote data-eco-say></blockquote>
-          </div>
-          <div class="controls"><button class="btn btn--amber" type="button" data-eco-copy>Satz kopieren</button></div>
-          <p class="feedback" role="status" data-eco-out>Gerechnet ohne Ausgaben und Kill-Prämien.</p>
-        </section>
-
-        <button class="done" type="button" data-done-toggle aria-pressed="false"><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span>Als geschafft abhaken</span></button>
+    <div class="admins">
+      <h2>So arbeitet das Admin-Team</h2>
+      <div class="admins__grid">
+        <div><h3>Persönlich bekannt</h3><p>Das Community-Admin-Team ist persönlich bekannt und verifiziert. Alle im Team haben sich den Community-Guidelines verpflichtet.</p></div>
+        <div><h3>Offen für dich</h3><p>Du möchtest Community-Admin werden? Stell dich gern vor. Wir freuen uns, dich kennenzulernen.</p></div>
+        <div><h3>Letztes Mittel</h3><p>Gekickt oder gebannt wird nur bei grobem Fehlverhalten.</p></div>
       </div>
     </div>
   </div>
 </section>
+</div>
 
-<section class="pause" id="pause" aria-labelledby="pause-title">
-  <div class="wrap pause__grid">
-    <div class="dial dial--idle" aria-hidden="true"><div class="dial__ticks"></div><div class="dial__disc"></div></div>
-    <div class="pause__copy">
-      <h2 id="pause-title" class="display">Runde weg? Kurz atmen.</h2>
-      <p>Vier Sekunden ein, vier halten, sechs aus. Nach einer Minute geht es zurück ins Spiel.</p>
-      <button class="btn btn--teal" type="button" data-breath-open>Atem-Reset starten</button>
-      <p class="pause__note">Der Reset ist eine kurze Pause und keine Behandlung. Geht es dir länger nicht gut, erreichst du die TelefonSeelsorge kostenlos und rund um die Uhr unter <a href="tel:08001110111">0800 111 0 111</a>.</p>
+<!-- ==================== STORE ==================== -->
+<div class="view" id="store">
+<header class="head">
+  <div class="wrap"><h1>Zum Anfassen</h1><p>Entwürfe für echte Dinge. Sie haben nichts mit den Punkten zu tun, und kaufen kannst du hier noch nichts.</p>
+  <svg class="relief" data-relief="M28 16 8 32l12 16 10-6v52h54V42l10 6 12-16-20-16c-8 14-30 14-38 0z" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg></div>
+  <nav class="sub" aria-label="Store"><div class="wrap"><a href="#store/merch">Merch</a><a href="#store/code">Code einlösen</a><a href="#store/voting">Nächster Druck</a><a href="#store/partner">Partner</a></div></nav>
+</header>
+<section class="panel" id="p-merch" aria-labelledby="merch-title">
+  <div class="wrap"><h2 id="merch-title" class="sr">Merch</h2><ul class="merch" data-merch></ul><div class="cart" data-cart></div></div>
+</section>
+<section class="panel" id="p-code" aria-labelledby="code-title">
+  <div class="wrap codegrid">
+    <div>
+      <h2 id="code-title">Jedes Teil hat einen Zwilling</h2>
+      <p class="lead">Im Produkt steckt ein Code. Scanne ihn mit dem Handy, halte es an den NFC-Tag oder tipp ihn ein.</p>
+      <form class="codeform" data-code-form><label class="field"><span>Code vom Etikett</span><input type="text" name="code" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CS1-PATCH-2026"></label><button class="btn btn--main" type="submit">Einlösen</button></form>
+      <p class="answer" role="status" data-code-out>Zum Ausprobieren: CS1-PATCH-2026</p>
+      <div class="codecard" data-code-card></div>
+    </div>
+    <div class="tagroom">
+      <div class="filter" role="group" aria-label="Produkt" data-code-pick></div>
+      <div class="tag" data-code-show></div>
+      <button class="btn btn--line" type="button" data-tap>NFC-Tag antippen (Demo)</button>
+      <p class="source">Der QR-Code funktioniert wirklich und öffnet diese Seite. Ein Demo-Code prüft nur das Format. Für echte Ware braucht jedes Stück einen eigenen Code und eine Prüfung auf dem Server.</p>
     </div>
   </div>
 </section>
-
-<section class="board" id="updates" aria-labelledby="board-title">
+<section class="panel" id="p-voting" aria-labelledby="vote-title">
+  <div class="wrap"><h2 id="vote-title" class="display">Was drucken wir als Nächstes?</h2><p class="lead">Ihr entscheidet. Gedruckt wird nur, was jemand haben will, Stück für Stück und ohne Lager voller Reste.</p><ul class="drops" data-drops></ul><p class="source">Die ersten Stimmen kommen von den Demo-Konten. Eine Reservierung ist unverbindlich, kostet nichts und bleibt auf diesem Gerät.</p></div>
+</section>
+<section class="panel" id="p-partner" aria-labelledby="partner-title">
   <div class="wrap">
-    <h2 id="board-title" class="display">Was sich in CS2 geändert hat</h2>
-    <div class="board__grid">
-      <aside class="pool" aria-labelledby="pool-title">
-        <h3 id="pool-title">Aktiver Map-Pool</h3>
-        <ul><li>Ancient</li><li>Anubis</li><li>Cache</li><li>Dust II</li><li>Inferno</li><li>Mirage</li><li>Nuke</li></ul>
-        <p>Stand 22.12.2026</p>
-      </aside>
-      <div class="board__main">
-        <div class="filter" role="group" aria-label="Beiträge filtern">
-          <button type="button" data-filter="alles" aria-pressed="true">Alles</button>
-          <button type="button" data-filter="patchnotes" aria-pressed="false">Patchnotes</button>
-          <button type="button" data-filter="map-pool" aria-pressed="false">Map-Pool</button>
-          <button type="button" data-filter="fairplay" aria-pressed="false">Fairplay</button>
-          <button type="button" data-filter="basics" aria-pressed="false">Basics</button>
-        </div>
-        <p class="sr" role="status" data-filter-out></p>
-        <div class="feed">
-          <article data-cat="patchnotes">
-            <p class="feed__meta"><span>Patchnotes</span><time datetime="2026-12-16">16.12.2026</time></p>
-            <div><h3>Kleine Fixes auf Cache, Mirage und Inferno</h3><p>Auf Inferno wurde der Bereich unter dem Kanaldeckel für Granaten angepasst, also teste deine Würfe dort neu.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/697658505892463123" target="_blank" rel="noopener noreferrer">Valve-Notes<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="map-pool">
-            <p class="feed__meta"><span>Map-Pool</span><time datetime="2026-11-17">17.11.2026</time></p>
-            <div><h3>Cobblestone ist zurück</h3><p>Du findest die Map unter anderem in Competitive, Wingman und Deathmatch, aber nicht im aktiven Pool für Premier.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/687522235410286588" target="_blank" rel="noopener noreferrer">Valve-Beitrag<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="fairplay">
-            <p class="feed__meta"><span>Fairplay</span><time datetime="2026-09-24">24.09.2026</time></p>
-            <div><h3>Neue Regeln bei Teamschaden</h3><p>Valve hat angepasst, wann Teamschaden zum Kick führt. Pass bei Granaten also besonders auf dein Team auf.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/674006995886409096" target="_blank" rel="noopener noreferrer">Valve-Notes<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="map-pool">
-            <p class="feed__meta"><span>Map-Pool</span><time datetime="2026-09-22">22.09.2026</time></p>
-            <div><h3>Premier: Maps wählen statt bannen</h3><p>Beide Teams wählen je zwei Maps, dann entscheidet das Los. Einigt euch vor der Wahl auf zwei Favoriten.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/711161056325533827" target="_blank" rel="noopener noreferrer">Valve-Beitrag<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="fairplay">
-            <p class="feed__meta"><span>Fairplay</span><time datetime="2026-07-29">29.07.2026</time></p>
-            <div><h3>VACnet-Lücke geschlossen</h3><p>Valve hat einen Fehler behoben, mit dem sich manche der Prüfung durch VACnet entziehen konnten.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/692016318956699786" target="_blank" rel="noopener noreferrer">Valve-Notes<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="map-pool">
-            <p class="feed__meta"><span>Map-Pool</span><time datetime="2026-07-08">08.07.2026</time></p>
-            <div><h3>Cache ersetzt Overpass</h3><p>Seit Season 5 gehört Cache zum aktiven Pool. Fang dort mit einer einzigen Smoke an.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/701021228894257509" target="_blank" rel="noopener noreferrer">Valve-Beitrag<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="patchnotes">
-            <p class="feed__meta"><span>Patchnotes</span><time datetime="2026-07-08">08.07.2026</time></p>
-            <div><h3>Die Bombe explodiert als Druckwelle</h3><p>Die Welle verliert um Ecken an Kraft und geht nicht durch Wände. Deine Lebensanzeige zeigt vorab, wie es ausgeht.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/701021228894257509" target="_blank" rel="noopener noreferrer">Valve-Beitrag<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="fairplay">
-            <p class="feed__meta"><span>Fairplay</span><time datetime="2024-08-19">19.08.2024</time></p>
-            <div><h3>Counter-Strafe nur von Hand</h3><p>Automatisches Counter-Strafing per Hardware führt auf offiziellen Servern zum Kick. Selbst üben lohnt sich also.</p></div>
-            <a href="https://steamcommunity.com/games/CSGO/announcements/detail/6500469346429581892" target="_blank" rel="noopener noreferrer">Valve-Notes<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="fairplay">
-            <p class="feed__meta"><span>Fairplay</span></p>
-            <div><h3>Melden statt anklagen</h3><p>Öffne die Punktetafel, klick auf den Namen und melde den Verdacht. Danach spielst du einfach weiter.</p></div>
-            <a href="https://help.steampowered.com/faqs/view/2F3F-25EE-2AC6-30E7" target="_blank" rel="noopener noreferrer">Steam-Support<svg width="18" height="18" aria-hidden="true"><use href="#out"/></svg></a>
-          </article>
-          <article data-cat="basics">
-            <p class="feed__meta"><span>Basics</span></p>
-            <div><h3>Auch Verlieren bringt Geld</h3><p>Der Bonus steigt mit jeder verlorenen Runde in Folge von 1.400 bis auf 3.400 Dollar. Darum lohnt sich gemeinsames Sparen.</p></div>
-            <a href="#training" data-goto-drill="5">Eco üben</a>
-          </article>
-          <article data-cat="basics">
-            <p class="feed__meta"><span>Basics</span></p>
-            <div><h3>Kopfhöhe ist Augenhöhe</h3><p>Auf ebenem Boden liegt ein Kopf fast genau auf deiner Augenhöhe, egal wie weit er weg ist.</p></div>
-            <a href="#training" data-goto-drill="1">Höhe üben</a>
-          </article>
-        </div>
-      </div>
-    </div>
+    <h2 id="partner-title" class="display">Wer zahlt, steht dran</h2><p class="lead">Noch gibt es keine Partner. So würde es aussehen, wenn es welche gibt.</p>
+    <ul class="partners"><li><em>Partner</em><h3>Platz für Audio</h3><p>Headsets und Mikrofone, die wir selbst benutzt haben. Mit Pro und Contra.</p></li><li><em>Partner</em><h3>Platz für Druck</h3><p>Eine Druckerei für Patches und Shirts, die einzeln auf Bestellung fertigt.</p></li><li><em>Anzeige</em><h3>Platz für eine Anzeige</h3><p>Ein ruhiges Feld, ohne Tracking und ohne Bewegung. Das Wort „Anzeige“ steht immer ganz oben.</p></li></ul>
+    <h2 class="gap">Das nehmen wir nie an</h2>
+    <ul class="nono"><li>Case-Seiten</li><li>Skin-Wetten</li><li>Glücksspiel</li><li>Unerlaubte Hilfsmittel</li><li>Gesundheitsversprechen</li></ul>
+    <p><a class="textlink" href="#legal/werbung">Unsere Regeln für Werbung</a></p>
   </div>
 </section>
+</div>
 
-<section class="vision" aria-labelledby="vision-title">
-  <div class="wrap">
-    <h2 id="vision-title" class="sr">Vision und Werte</h2>
-    <blockquote>Jedes Lebewesen auf unserem Planeten soll am technologischen Fortschritt teilhaben, sei es durch Nutzung, Entwicklung oder Unterstützung.</blockquote>
-    <ul class="values">
-      <li><svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><path d="M50 12v76M12 50h76" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></svg>Positiv</li>
-      <li><svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true"><path d="M74 26A34 34 0 1 0 84 50" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></svg>Nachhaltig</li>
-    </ul>
-  </div>
-</section>
+<!-- ==================== PROFIL, DATEN, RECHTLICHES ==================== -->
+<div class="view" id="profil"><h1 class="sr">Profil</h1></div>
+<div class="view" id="privat">
+<header class="head"><div class="wrap"><h1>Was hier von dir liegt</h1><p>Alles, was diese Seite über dich weiß, siehst du hier live. Es liegt nur in diesem Browser.</p><svg class="relief" data-relief="M20 50C40 14 90 14 110 50 90 86 40 86 20 50zM65 39a11 11 0 1 0 .1 0" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg></div></header>
+<section class="panel" aria-label="Deine Daten"><div class="wrap">
+  <dl class="privacy"><div><dt>Cookies</dt><dd data-p="cookies">0</dd></div><div><dt>Anfragen an andere Server</dt><dd data-p="calls">0</dd></div><div><dt>Bilder und Videos</dt><dd data-p="files">0</dd></div><div><dt>Auf diesem Gerät</dt><dd data-p="size">0 Byte</dd></div></dl>
+  <div class="inspect"><ul data-areas></ul><pre data-raw tabindex="0" aria-label="Rohdaten"></pre></div>
+  <div class="wipe"><p>Löschen kannst nur du. Eine laufende Selbstsperre bleibt dabei bestehen, sonst wäre sie mit einem Klick wertlos.</p><div class="actions"><button class="btn btn--main" type="button" data-export>Als JSON exportieren</button><button class="btn btn--line" type="button" data-wipe-all>Alles löschen</button></div></div>
+</div></section>
+</div>
+<div class="view" id="legal">
+<header class="head head--low"><div class="wrap"><h1>Rechtliches</h1><p>Vorlagen für den Start. Die eckigen Klammern füllt Christian, danach prüft sie eine Fachperson.</p></div></header>
+<section class="panel" aria-label="Rechtliche Texte"><div class="wrap legal"><nav aria-label="Rechtliches" data-legal-nav></nav><div><div class="switch legal__mode"><div role="group" aria-label="Darstellung"><button type="button" data-legal-mode="full" aria-pressed="true">Juristisch</button><button type="button" data-legal-mode="plain" aria-pressed="false">Klartext in einem Satz</button></div></div><div class="legal__doc" data-legal></div></div></div></section>
+</div>
 
 </main>
 
 <footer class="foot">
-  <div class="wrap">
-    <div class="foot__top">
-      <svg width="220" height="220" aria-hidden="true"><use href="#mark"/></svg>
-      <div>
-        <p class="foot__claim">Die Mitte ist frei. Für dich.</p>
-        <a class="btn btn--amber" href="#einstieg">So kommst du dazu</a>
-      </div>
-    </div>
-    <div class="foot__base">
-      <p>counterstrike.one ist ein Community-Projekt von Christian Lorenz (CHRISP) und steht in keiner Verbindung zu Valve. Counter-Strike ist eine Marke der Valve Corporation.</p>
-      <p>Entwurfsfassung – Zugangsdaten und Kanal-Links folgen nach Freigabe durch Christian Lorenz.</p>
-    </div>
+  <div class="wrap foot__top">
+    <nav class="foot__nav" aria-label="Rechtliches"><a href="#legal/impressum">Impressum</a><a href="#legal/datenschutz">Datenschutz</a><a href="#legal/regeln">Nutzungsregeln</a><a href="#legal/admins">Admin-Guidelines</a><a href="#legal/spielerschutz">Spielerschutz</a><a href="#legal/werbung">Werbung und Partner</a><a href="#legal/barrierefrei">Barrierefreiheit</a><a href="#legal/jugendschutz">Jugendschutz</a><a href="#legal/transparenz">Transparenzbericht</a><a href="#legal/kontakt">Kontakt</a></nav>
+    <div class="foot__do"><a class="textlink" href="#privat">Meine Daten</a><button class="textbtn" type="button" data-breath-open>60 Sekunden Pause</button></div>
+  </div>
+  <div class="wrap foot__base">
+    <p>counterstrike.one ist ein Community-Projekt von Christian Lorenz (CHRISP) und steht in keiner Verbindung zu Valve. Counter-Strike ist eine Marke der Valve Corporation.</p>
+    <p>Entwurfsfassung – Zugangsdaten und Kanal-Links folgen nach Freigabe durch Christian Lorenz.</p>
   </div>
 </footer>
+
+<p class="toast" role="status" data-toast></p>
 
 <dialog class="breath" id="breath" aria-labelledby="breath-title">
   <div class="breath__in">
@@ -448,7 +1179,7 @@
     </div>
     <p class="breath__hint" data-hint>4 Sekunden ein, 4 halten, 6 aus</p>
     <div class="breath__actions">
-      <button class="btn btn--teal" type="button" data-breath-go>Start</button>
+      <button class="btn btn--main" type="button" data-breath-go>Start</button>
       <button class="btn btn--line" type="button" data-breath-sound aria-pressed="false">Ton ist aus</button>
     </div>
   </div>

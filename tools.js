@@ -216,6 +216,9 @@ first('maps', () => {
   }
   function side() {
     $('[data-map-title]').textContent = map.name; $('[data-map-idea]').textContent = map.idea; $('[data-map-error]').textContent = map.error;
+    /* Ein Stimmungsfoto gibt es nur, wo es zur Map passt. */
+    const mood = $('[data-map-mood]'), shot = { inferno: 'altstadt-gasse', mirage: 'wuestenhof', dust2: 'wuestenhof' }[map.id]; mood.hidden = !shot;
+    if (shot) { const [w, h, alt] = cs1.PHOTOS[shot]; Object.assign($('img', mood), { width: w, height: h, alt, src: `img/${shot}.webp` }); $('figcaption', mood).textContent = `So fühlt sich ${map.name} an. Foto aus dem Piloten, kein Bild aus dem Spiel.`; }
     if (mode === 'quiz') { quizPlan(); return; }
     const [title, text] = map[mode];
     plan.replaceChildren(el('h3', { textContent: mode === 't' ? `Pflicht-Smoke: ${title}` : title }), el('p', { textContent: text }), el('p', { className: `legend legend--${mode}`, textContent: mode === 't' ? 'Die gestrichelte Linie zeigt den Wurf, die Wolke das Ziel.' : 'Die Ringe zeigen, wo die fünf CTs starten.' }));

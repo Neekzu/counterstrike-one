@@ -15,6 +15,7 @@
 <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="platform.css">
+<link rel="stylesheet" href="photo.css">
 <script>
 /* Bereiche und Unterseiten. Läuft vor dem ersten Bild, damit beim Direktaufruf nichts umspringt. */
 window.cs1 = {
@@ -40,6 +41,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 </script>
 <script src="data.js" defer></script>
 <script src="seed.js" defer></script>
+<script src="photos.js" defer></script>
 <script src="app.js" defer></script>
 <script src="account.js" defer></script>
 <script src="words.js" defer></script>
@@ -52,6 +54,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 <script src="social.js" defer></script>
 <script src="market.js" defer></script>
 <script src="trust.js" defer></script>
+<script src="magazin.js" defer></script>
 <script src="home.js" defer></script>
 </head>
 <body>
@@ -69,6 +72,17 @@ addEventListener('load', function () { document.documentElement.classList.add('i
   </symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="9.5" rx="2.5" fill="currentColor"/></symbol>
+  <!-- Kleine Zeichen für Kopfzeile, Titelbild und Karten -->
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3.500 15 3.500 8.900A4.600 4.600 0 0 1 12 6.500a4.600 4.600 0 0 1 8.500 2.400C20.500 15 12 20 12 20z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M12 20S3.500 15 3.500 8.900A4.600 4.600 0 0 1 12 6.500a4.600 4.600 0 0 1 8.500 2.400C20.500 15 12 20 12 20zM4.500 12H9l1.500-2.500 2.500 5 1.500-2.500h5"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h10.500A2.500 2.500 0 1 0 11 6.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7.500A2 2 0 1 1 8.500 19"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M12.500 11.500 20 4M17 7l2.500 2.500M14.500 9.500l2 2M13 15.500a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M15.500 4.300a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.600.7 4 2.600 4 5.700"/></symbol>
+  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 11v9H3.500v-9zM7 11l4-7.500c1.800 0 2.800 1.200 2.500 3L13 9.500h5.500c1.500 0 2.300 1.200 2 2.500l-1.600 6.300c-.3 1-1 1.700-2.200 1.700H7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.500 19.500 6v6c0 4.500-3.200 7.300-7.500 9-4.300-1.700-7.500-4.500-7.500-9V6zM8.800 12l2.300 2.300 4.200-4.500"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11.500H9.500L5.500 20v-3.500H4z"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8"/></symbol>
   <symbol id="out" viewBox="0 0 24 24"><path d="M8 16 17 7M9.500 7H17v7.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -80,6 +94,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
     <span>counterstrike<b>.one</b></span>
   </a>
   <nav class="nav" id="nav" aria-label="Hauptnavigation">
+    <a href="#start">Start</a>
     <a href="#feed">Feed</a>
     <a href="#live">Live</a>
     <a href="#academy">Academy</a>
@@ -89,8 +104,12 @@ addEventListener('load', function () { document.documentElement.classList.add('i
     <a href="#community">Community</a>
     <a href="#store">Store</a>
   </nav>
-  <button class="bar__breath" type="button" data-breath-open aria-label="60 Sekunden Pause"><i aria-hidden="true"></i><span>60&nbsp;s Pause</span></button>
-  <button class="bar__me" type="button" data-konto aria-label="Konto"><svg class="emblem" width="22" height="22" aria-hidden="true"></svg><span>Gast</span><b>0</b></button>
+  <button class="bar__breath" type="button" data-breath-open aria-label="Tilt-Reset, 60 Sekunden Pause"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-wind"/></svg><span>Tilt-Reset</span></button>
+  <div class="bell" data-bell>
+    <button class="bell__open" type="button" aria-expanded="false" aria-controls="bell-list" aria-label="Neuigkeiten"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-bell"/></svg><b data-bell-n hidden></b></button>
+    <div class="bell__list" id="bell-list" hidden></div>
+  </div>
+  <button class="bar__me" type="button" data-konto aria-label="Anmelden, du bist Gast"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><span>Anmelden<small>Gast <b>0</b></small></span></button>
   <button class="bar__toggle" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
 </header>
 
@@ -99,16 +118,62 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 <!-- ==================== START ==================== -->
 <div class="view" id="start">
 
-<section class="hero" aria-labelledby="hero-title">
-  <canvas class="hero__gl" width="16" height="9" aria-hidden="true"></canvas>
-  <svg class="hero__mark" width="600" height="600" aria-hidden="true"><use href="#mark"/></svg>
-  <div class="hero__copy">
-    <h1 id="hero-title">We are<br>one</h1>
-    <p class="hero__lead"><strong>Home of the beloved crazy ones, seit 2015.</strong> cs1 ist ein respektvoller Ort für Counter-Strike. Es geht um Spiel, Spaß und Miteinander.</p>
-    <div class="actions">
-      <a class="btn btn--main" href="#warmup">Warmup starten</a>
-      <a class="btn btn--line" href="#community/einstieg">So kommst du dazu</a>
+<section class="cover" aria-labelledby="start-title">
+  <img class="cover__bg" src="img/hero-setup.webp" srcset="img/hero-setup-800.webp 800w, img/hero-setup.webp 1344w" sizes="(min-width: 761px) 100vw, 170vw" width="1344" height="752" alt="Gamer mit Headset an seinem Rechner, daneben eine warme Lampe und Pflanzen" fetchpriority="high" decoding="async">
+  <div class="wrap cover__in">
+    <div class="cover__copy">
+      <p class="eyebrow eyebrow--pill"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg>CS2-Community · deutschsprachig</p>
+      <h1 id="start-title">Kompetitiv spielen. <em>Menschlich bleiben.</em></h1>
+      <p class="cover__lead">counterstrike.one ist der Ort für alle, die CS2 lieben und keine Lust mehr auf Flame haben. Mit Herz, Vielfalt und echtem Zusammenhalt, vom Silver bis zum Level&nbsp;10.</p>
+      <div class="actions cover__do">
+        <button class="btn btn--main" type="button" data-join><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg>Jetzt mitmachen</button>
+        <a class="btn btn--glass" href="#mental"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-pulse"/></svg>Mental Health &amp; Fairplay</a>
+        <button class="btn btn--glass" type="button" data-breath-open><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-wind"/></svg>60-Sek.-Reset</button>
+      </div>
+      <p class="cover__trust"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-shield"/></svg>Keine Cookies. Kein Banner. Kein Tracking. Nur CS.</p>
     </div>
+    <aside class="kpi" aria-labelledby="kpi-title">
+      <h2 class="eyebrow" id="kpi-title">Community heute</h2>
+      <ul>
+        <li><a href="#community/mate"><svg class="i is-teal" width="22" height="22" aria-hidden="true"><use href="#i-people"/></svg><span>Mitglieder online</span><b>1.286</b></a></li>
+        <li><a href="#community/gg"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-thumb"/></svg><span>GGs verschickt</span><b data-kpi="gg">8.434</b></a></li>
+        <li><button type="button" data-breath-open><svg class="i is-teal" width="22" height="22" aria-hidden="true"><use href="#i-wind"/></svg><span>Atem-Resets</span><b data-kpi="atem">611</b></button></li>
+        <li><a href="#legal/transparenz"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-shield"/></svg><span>Flame-Meldungen bearbeitet</span><b>100&nbsp;%</b></a></li>
+      </ul>
+      <p>Beispielzahlen im Piloten<span data-kpi-own hidden>, deine zählen schon mit</span>.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="mag" aria-labelledby="mag-title">
+  <div class="wrap">
+    <div class="mag__head">
+      <div><p class="eyebrow"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-chat"/></svg>Updates &amp; Diskussionen</p><h2 id="mag-title">Was gerade in CS2 passiert</h2></div>
+      <p>News mit Quelle, Termine als Beispiel im Piloten</p>
+    </div>
+    <div class="filter mag__filter" role="group" aria-label="Magazin filtern" data-mag-filter>
+      <button type="button" data-mag="alles" aria-pressed="true">Alles</button><button type="button" data-mag="patchnotes" aria-pressed="false">Patchnotes</button><button type="button" data-mag="map-pool" aria-pressed="false">Map-Pool</button><button type="button" data-mag="anti-cheat" aria-pressed="false">Anti-Cheat</button><button type="button" data-mag="events" aria-pressed="false">Community-Events</button>
+    </div>
+    <div class="mag__grid">
+      <div>
+        <div class="mag__cards" data-mag-cards aria-live="polite"></div>
+        <p class="mag__more"><a class="textlink" href="#feed/news">Alle CS2-News mit Suche</a></p>
+      </div>
+      <aside class="mag__side" aria-label="Live und Community">
+        <article class="fcard fcard--live">
+          <div class="fcard__img"><img src="img/freunde-sofa.webp" width="1024" height="573" alt="Vier Freunde klatschen auf dem Sofa beim gemeinsamen Spielen ab" loading="lazy" decoding="async"><span class="soon">bald live</span></div>
+          <div class="fcard__body">
+            <p class="eyebrow eyebrow--quiet">Vorschau · Platzhalter</p>
+            <h3>counterstrike.one auf Twitch</h3>
+            <p>Community-Streams: Matches mit euch, Demo-Reviews und ruhige Runden über Tilt und Fairplay. Kanal und Termine folgen.</p>
+            <div class="fcard__do"><span class="ghost" data-twitch>Kanal folgt</span><a class="textlink" href="#live/stream">Demo-Stream ansehen</a></div>
+          </div>
+        </article>
+        <article class="fcard fcard--next" data-mag-next></article>
+        <section class="talks" aria-labelledby="talks-title"><h3 id="talks-title">Worüber geredet wird</h3><ul data-mag-talks></ul></section>
+      </aside>
+    </div>
+    <noscript><p>Die Beiträge brauchen JavaScript.</p></noscript>
   </div>
 </section>
 
@@ -150,6 +215,19 @@ addEventListener('load', function () { document.documentElement.classList.add('i
           <li><a href="#mental/schlaf"><span>Wann ist Schluss?</span><em data-live="bed">Rechner</em></a></li>
         </ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero__gl" width="16" height="9" aria-hidden="true"></canvas>
+  <svg class="hero__mark" width="600" height="600" aria-hidden="true"><use href="#mark"/></svg>
+  <div class="hero__copy">
+    <h2 id="hero-title">We are<br>one</h2>
+    <p class="hero__lead"><strong>Home of the beloved crazy ones, seit 2015.</strong> cs1 ist ein respektvoller Ort für Counter-Strike. Es geht um Spiel, Spaß und Miteinander.</p>
+    <div class="actions">
+      <a class="btn btn--main" href="#community/kodex">Unser Kodex</a>
+      <a class="btn btn--line" href="#community/einstieg">Auf TeamSpeak&nbsp;3 vorbeikommen</a>
     </div>
   </div>
 </section>
@@ -223,7 +301,8 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== FEED ==================== -->
 <div class="view" id="feed">
-<header class="head head--low">
+<header class="head head--low head--photo">
+  <img class="head__photo" src="img/post-faustcheck.webp" width="896" height="1120" alt="" loading="lazy" decoding="async">
   <div class="wrap"><h1>Was bei cs1 los ist</h1><p data-greeting></p></div>
   <nav class="sub" aria-label="Feed"><div class="wrap">
     <a href="#feed/alle">Alle</a><a href="#feed/mein">Dein Feed</a><a href="#feed/news">CS2-News</a><a href="#feed/reviews">Reviews</a><a href="#feed/bilder">Bilder</a><a href="#feed/clips">Clips</a>
@@ -311,6 +390,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 <section class="panel" id="p-bilder" aria-labelledby="gal-title">
   <div class="wrap">
     <div class="headrow"><h2 id="gal-title">Galerie</h2><label class="filebtn filebtn--main"><input type="file" accept="image/*" data-gallery-file><span>Eigenes Bild hinzufügen</span></label></div>
+    <div class="filter" role="group" aria-label="Galerie filtern" data-gallery-tabs></div>
     <ul class="gallery" data-gallery></ul>
     <p class="source">Eigene Bilder werden beim Hochladen neu gezeichnet. Standort und Kameradaten sind danach weg. Alles bleibt auf diesem Gerät.</p>
   </div>
@@ -328,7 +408,8 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== LIVE ==================== -->
 <div class="view" id="live">
-<header class="head head--low">
+<header class="head head--low head--photo">
+  <img class="head__photo" src="img/freunde-sofa.webp" width="1024" height="573" alt="" loading="lazy" decoding="async">
   <div class="wrap"><h1>Zusammen schauen, zusammen spielen</h1><p>Stream, Events und der Respect Cup.</p></div>
   <nav class="sub" aria-label="Live"><div class="wrap"><a href="#live/stream">Stream</a><a href="#live/events">Events</a><a href="#live/cup">Respect Cup</a></div></nav>
 </header>
@@ -344,6 +425,12 @@ addEventListener('load', function () { document.documentElement.classList.add('i
         <ol class="recap" data-recap></ol>
       </aside>
     </div>
+    <div class="headrow headrow--gap"><h2>Wer am Mikro sitzt</h2><p class="demo-tag">Beispiel-Hosts, Bilder aus dem Piloten</p></div>
+    <ul class="fcards">
+      <li class="fcard" data-shot="stream-mira"><div class="fcard__img"><img src="img/stream-mira.webp" width="1024" height="573" alt="Streamerin mit Headset und Mikrofon in warmem Licht" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>geplant</b> Freitagabend</p><h3><a href="#profil/mira">Mira spielt Premier mit Ansage</a></h3><p>Fünf Leute, klare Calls, nach jeder Niederlage zwei Minuten Pause.</p></div></li>
+      <li class="fcard" data-shot="stream-lotte"><div class="fcard__img"><img src="img/stream-lotte.webp" width="1024" height="573" alt="Gamerin im Rollstuhl an ihrem Schreibtisch mit warmer Lampe" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>geplant</b> Termin folgt</p><h3><a href="#profil/lotte">Lotte fragt sich durch CS2</a></h3><p>Drei Monate dabei, null Scheu. Hier wird gefragt, was sich sonst niemand traut.</p></div></li>
+      <li class="fcard" data-shot="stream-doc"><div class="fcard__img"><img src="img/stream-doc.webp" width="1024" height="573" alt="Streamender Mensch mit Mütze von hinten vor drei Monitoren und Mikrofon" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>geplant</b> Sonntagabend</p><h3><a href="#profil/tobi">Tobi schaut eure Demos</a></h3><p>Erst zwei Dinge, die gut waren, dann eine Sache zum Üben.</p></div></li>
+    </ul>
     <div class="stands">
       <div>
         <h2>Such dir deinen Stehplatz</h2>
@@ -369,6 +456,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
   <div class="wrap">
     <div class="headrow"><h2 id="cup-title" class="display">cs1 Respect Cup</h2><p class="demo-tag">Beispiel mit erfundenen Teams</p></div>
     <p class="lead">Acht Teams, drei Runden. Neben dem Ergebnis zählt, wie ihr miteinander umgeht.</p>
+    <figure class="wide"><img src="img/lan-abend.webp" width="1024" height="573" alt="LAN-Abend: viele Leute an ihren Rechnern unter Lichterketten" loading="lazy" decoding="async"><figcaption><b>Acht Teams, ein Voice, ein GG am Ende</b>So soll sich der Cup anfühlen. Bild aus dem Piloten.</figcaption></figure>
     <div class="cupgrid"><div class="bracket" data-bracket></div><div class="match" data-match aria-live="polite"></div></div>
     <div class="two cuptwo">
       <div><h2>Fairplay-Wertung</h2><p class="lead">Nach jedem Match geben beide Teams bis zu fünf Punkte: für Ton, Pünktlichkeit und das GG danach. Höchstens 50.</p><ol class="fairrank" data-fair></ol></div>
@@ -380,11 +468,11 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== ACADEMY ==================== -->
 <div class="view" id="academy">
-<header class="head">
+<header class="head head--photo">
+  <img class="head__photo" src="img/haende-maus.webp" width="1024" height="573" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <h1>Academy</h1>
     <p>Rechner, Spickzettel und Übungen für Counter-Strike&nbsp;2. Alles läuft in deinem Browser, nichts wird gesendet.</p>
-    <svg class="relief" data-relief="M14 84h22V62h22V40h22V18h22" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg>
   </div>
   <nav class="sub" aria-label="Academy"><div class="wrap">
     <a href="#academy/kaufen">Kaufen</a><a href="#academy/crosshair">Sens &amp; Crosshair</a><a href="#academy/maps">Maps</a><a href="#academy/uebungen">Übungen</a><a href="#academy/badges">Badges</a>
@@ -519,6 +607,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
           <div><button type="button" data-map-mode="t" aria-pressed="true">T-Seite</button><button type="button" data-map-mode="ct" aria-pressed="false">CT-Seite</button><button type="button" data-map-mode="quiz" aria-pressed="false">Quiz</button></div>
         </div>
         <div class="map__plan" data-map-plan></div>
+        <figure class="map__mood" data-map-mood hidden><img width="1024" height="573" alt="" decoding="async"><figcaption></figcaption></figure>
         <div class="map__error"><h3>Typischer Fehler</h3><p data-map-error></p></div>
         <div class="map__practice"><h3>Wurf üben</h3><p>Den genauen Standpunkt zeigt dir der offizielle Map-Guide im Pausemenü von CS2. Mit diesen Befehlen wird dein eigener Server zum Übungsplatz, samt Flugbahn.</p><button class="btn btn--line" type="button" data-practice>Übungs-Befehle kopieren</button></div>
       </div>
@@ -627,6 +716,15 @@ addEventListener('load', function () { document.documentElement.classList.add('i
       </div>
     </div>
   </div>
+  <div class="wrap">
+    <h2 class="gap">Und jetzt in echt</h2>
+    <ul class="fcards">
+      <li class="fcard" data-shot="wuestenhof"><div class="fcard__img"><img src="img/wuestenhof.webp" width="1024" height="573" alt="Lehmgebäude mit Palmen in der Abendsonne" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Map</b> warm und offen</p><h3><a href="#academy/maps/mirage">Mirage in fünf Minuten</a></h3><p>Sieh dir das Schema an und merk dir drei Namen. Mehr brauchst du heute nicht.</p></div></li>
+      <li class="fcard" data-shot="altstadt-gasse"><div class="fcard__img"><img src="img/altstadt-gasse.webp" width="960" height="537" alt="Sonnige Altstadtgasse mit Torbogen, Holztür und Olivenbaum" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Map</b> eng und verwinkelt</p><h3><a href="#academy/maps/inferno">Inferno, eine Gasse nach der anderen</a></h3><p>Enge Wege, viele Ecken. Fang mit Banane an und nimm eine Smoke mit.</p></div></li>
+      <li class="fcard" data-shot="desk-topdown"><div class="fcard__img"><img src="img/desk-topdown.webp" width="1024" height="573" alt="Schreibtisch von oben: Tastatur, Headset, Notizbuch, Tee und Mauspad" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Rechner</b> zwei Zahlen</p><h3><a href="#academy/crosshair">Wie viel Platz braucht deine Sens?</a></h3><p>Der Rechner sagt dir, ob dein Mauspad für eine halbe Drehung reicht.</p></div></li>
+    </ul>
+    <p class="source">Die Fotos zeigen Stimmungen und keine Maps aus dem Spiel.</p>
+  </div>
 </section>
 
 <section class="panel" id="p-badges" aria-labelledby="badge-title">
@@ -640,7 +738,8 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== WARMUP ==================== -->
 <div class="view" id="warmup">
-<header class="head head--low">
+<header class="head head--low head--photo">
+  <img class="head__photo" src="img/hero-setup.webp" srcset="img/hero-setup-800.webp 800w, img/hero-setup.webp 1344w" sizes="60vw" width="1344" height="752" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <h1>Aufwärmen, bevor es ernst wird</h1>
     <p>Vier kurze Drills, fünf Minuten. Vergleiche dich nur mit dir selbst.</p>
@@ -672,6 +771,12 @@ addEventListener('load', function () { document.documentElement.classList.add('i
       <div><h3>Deine letzten Runden</h3><div class="spark" data-a-spark></div></div>
       <div><h3>Dein Bildschirm</h3><p class="hz"><b data-hz>–</b> Bilder pro Sekunde</p><p data-a-note></p></div>
     </div>
+    <h2 class="gap">Vor dem ersten Schuss</h2>
+    <ul class="fcards">
+      <li class="fcard" data-shot="haende-maus"><div class="fcard__img"><img src="img/haende-maus.webp" width="1024" height="573" alt="Hände auf Tastatur und Maus in warmem Licht" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>30 Sekunden</b></p><h3>Hände wach machen</h3><p>Zehnmal öffnen und schließen, Schultern fallen lassen, Maus locker greifen.</p></div></li>
+      <li class="fcard" data-shot="desk-topdown"><div class="fcard__img"><img src="img/desk-topdown.webp" width="1024" height="573" alt="Schreibtisch von oben: Tastatur, Headset, Notizbuch, Tee und Mauspad" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>1 Minute</b></p><h3>Platz schaffen</h3><p>Tasse nach links, Handy weg. Dann prüfen, ob deine Sens auf das Pad passt.</p><div class="fcard__do"><a class="textlink" href="#academy/crosshair">Platz ausrechnen</a></div></div></li>
+      <li class="fcard" data-shot="headset-wasser"><div class="fcard__img"><img src="img/headset-wasser.webp" width="1024" height="573" alt="Headset neben einem Glas Wasser auf einem Holztisch" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>1 Minute</b></p><h3>Ton prüfen, Wasser hinstellen</h3><p>Einmal selbst anhören, bevor es vier andere tun müssen.</p><div class="fcard__do"><a class="textlink" href="#community/einstieg">Zum Pegel-Check</a></div></div></li>
+    </ul>
   </div>
 </section>
 <section class="panel" id="p-quiz" aria-label="Callouts und Eco"><div class="wrap"><div class="calls" data-calls></div></div></section>
@@ -715,11 +820,11 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== MENTAL ==================== -->
 <div class="view" id="mental">
-<header class="head">
+<header class="head head--photo">
+  <img class="head__photo" src="img/fenster-atmen.webp" width="1024" height="573" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <h1>Gutes Spiel fängt im Kopf an</h1>
     <p>Vier kurze Playbooks für Momente, in denen es kippt. Dazu ein nüchterner Blick auf Cases und Grenzen, die du selbst setzt.</p>
-    <svg class="relief" data-relief="M42 20v66M88 20v66" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg>
   </div>
   <nav class="sub" aria-label="Playbooks"><div class="wrap">
     <a href="#mental/tilt">Tilt stoppen</a><a href="#mental/toxicity">Toxicity</a><a href="#mental/druck">Druck &amp; Cheater-Frust</a><a href="#mental/schlaf">Schlaf, Hände, Fokus</a><a href="#mental/schutz">Cases &amp; Zufall</a><a href="#mental/grenzen">Eigene Grenzen</a>
@@ -747,6 +852,12 @@ addEventListener('load', function () { document.documentElement.classList.add('i
     </div>
   </div>
   <div class="wrap">
+    <h2 class="gap">Was in zwei Minuten geht</h2>
+    <ul class="fcards">
+      <li class="fcard" data-shot="fenster-atmen"><div class="fcard__img"><img src="img/fenster-atmen.webp" width="1024" height="573" alt="Junger Mensch mit Kopfhörern atmet am offenen Fenster bei Sonnenuntergang durch" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>60 Sekunden</b></p><h3>Fenster auf, einmal lang ausatmen</h3><p>Vier Sekunden ein, vier halten, sechs aus. Der Reset zählt für dich mit.</p><div class="fcard__do"><button class="textlink" type="button" data-breath-open>Atem-Reset starten</button></div></div></li>
+      <li class="fcard" data-shot="wasserglas"><div class="fcard__img"><img src="img/wasserglas.webp" width="1024" height="573" alt="Glas Wasser vor einer beleuchteten Tastatur" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>2 Minuten</b></p><h3>Erst Wasser, dann Queue</h3><p>Der Weg zur Küche ist eine gute Pause. Die nächste Runde läuft nicht weg.</p></div></li>
+      <li class="fcard" data-shot="headset-wasser"><div class="fcard__img"><img src="img/headset-wasser.webp" width="1024" height="573" alt="Headset neben einem Glas Wasser auf einem Holztisch" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>1 Minute</b></p><h3>Headset ab</h3><p>Kurz nichts hören. Kein Voice, keine Schritte, kein Rauschen.</p></div></li>
+    </ul>
     <h2 class="gap">Sag es so, dass es hilft</h2>
     <ul class="swaps" data-swaps></ul>
     <p class="source">Drei Runden und 15 Minuten sind unsere Faustregeln und keine Forschungsergebnisse. Nimm die Zahlen, die für dich passen.</p>
@@ -772,6 +883,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
       <li><b>Nicht das Spiel</b><p>macht Menschen feindselig. Alter, Geschlecht und Umfeld hängen stärker mit solchen Einstellungen zusammen als das Spielen selbst. Hintergründe dazu sammelt auch die bpb.</p><a href="https://www.bpb.de/apuz/294444/toxic-gaming-rassismus-sexismus-und-hate-speech-in-der-spieleszene" target="_blank" rel="noopener noreferrer">bpb, APuZ „Toxic Gaming“</a></li>
     </ul>
   </div>
+  <div class="wrap"><div class="shotline" data-shot="post-faustcheck"><img src="img/post-faustcheck.webp" width="896" height="1120" alt="Zwei Mates geben sich vor ihren Bildschirmen einen Faustcheck" loading="lazy" decoding="async"><div><h2>Zwei Sekunden reichen oft</h2><p>„Sorry, mein Fehler.“ Mehr braucht es nach einem Teamflash selten. Und wer dir geholfen hat, freut sich über ein GG.</p><a class="btn btn--glass" href="#community/gg">GG verschicken</a></div></div></div>
 </section>
 
 <section class="panel" id="p-druck" aria-labelledby="goal-title">
@@ -793,6 +905,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
       <p class="source"><a href="https://help.steampowered.com/faqs/view/2F3F-25EE-2AC6-30E7" target="_blank" rel="noopener noreferrer">Steam-Support zum Melden</a>, <a href="https://www.pcgamesn.com/counter-strike-2/vac-ban-wave-valve-january-2026" target="_blank" rel="noopener noreferrer">PCGamesN zur Bannwelle</a></p>
     </div>
   </div>
+  <div class="wrap"><div class="shotline" data-shot="post-zuruecklehnen"><img src="img/post-zuruecklehnen.webp" width="896" height="1120" alt="Gamer lehnt sich nach dem Match mit den Händen am Hinterkopf zurück" loading="lazy" decoding="async"><div><h2>Verloren ist auch gespielt</h2><p>Lehn dich zurück und such eine Sache, die geklappt hat. Die nimmst du mit, den Rest lässt du auf dem Server.</p><a class="btn btn--glass" href="#academy/uebungen">Eine Übung mitnehmen</a></div></div></div>
 </section>
 
 <section class="panel" id="p-schlaf" aria-labelledby="bed-title">
@@ -823,6 +936,13 @@ addEventListener('load', function () { document.documentElement.classList.add('i
       <li><b>Hände</b><p>Nach jedem Match einmal loslassen, schütteln, aufstehen. Tut etwas weh oder kribbelt, hör für heute auf. Bleibt es, lass es ärztlich ansehen.</p></li>
       <li><b>Fokus</b><p>Handy weg, zweiter Monitor aus, Wasser hin. Zwei wache Matches bringen dir mehr als fünf müde.</p></li>
       <li><b>2 Uhr nachts</b><p>ist keine gute Zeit für eine Aim-Map. Was du heute geübt hast, ist morgen auch noch da.</p></li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <h2 class="gap">Wenn die Hand sich meldet</h2>
+    <ul class="fcards fcards--two">
+      <li class="fcard" data-shot="physio-handgelenk"><div class="fcard__img"><img src="img/physio-handgelenk.webp" width="1024" height="573" alt="Eine Person untersucht das Handgelenk eines jungen Gamers" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Handgelenk</b></p><h3>Nicht wegdrücken</h3><p>Schmerz oder Kribbeln heißt: aufhören für heute. Geht es nicht weg, lass eine Ärztin oder einen Physiotherapeuten draufschauen.</p></div></li>
+      <li class="fcard" data-shot="praxis-raum"><div class="fcard__img"><img src="img/praxis-raum.webp" width="1024" height="573" alt="Heller Praxisraum mit Liege, Pflanzen und Fenster" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Gut zu wissen</b></p><h3>Hilfe ist kein Trainingsrückstand</h3><p>Wir geben hier keine Behandlungstipps. Eine Praxis kann das, eine Webseite nicht.</p></div></li>
     </ul>
   </div>
 </section>
@@ -898,11 +1018,11 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== COMMUNITY ==================== -->
 <div class="view" id="community">
-<header class="head">
+<header class="head head--photo">
+  <img class="head__photo" src="img/lan-abend.webp" width="1024" height="573" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <h1>Dein Platz bei cs1</h1>
     <p>Unser Zuhause ist TeamSpeak&nbsp;3. Stell dich vor, sag GG und finde Leute, mit denen es Spaß macht.</p>
-    <svg class="relief" data-relief="M10 14h70v44H46L28 76V58H10zM98 36h20v42h-8v14L94 78H72" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg>
   </div>
   <nav class="sub" aria-label="Community"><div class="wrap">
     <a href="#community/einstieg">TeamSpeak</a><a href="#community/mate">Mate-Karte</a><a href="#community/gg">GG verschicken</a><a href="#community/formate">Formate</a><a href="#community/kodex">Kodex</a>
@@ -1016,15 +1136,15 @@ addEventListener('load', function () { document.documentElement.classList.add('i
     <p class="lead">Diese Formate sind geplant, Termine gibt es noch keine. Sobald sie feststehen, findest du sie hier und bei @counterstrikeone.</p>
     <ol class="formats">
       <li>
-        <svg viewBox="0 0 200 120" width="200" height="120" aria-hidden="true"><g fill="currentColor"><circle cx="24" cy="60" r="16"/><circle cx="62" cy="60" r="16"/><circle cx="100" cy="60" r="16"/><circle cx="138" cy="60" r="16"/></g><circle cx="176" cy="60" r="12" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="9 10"/></svg>
+        <img src="img/freunde-sofa.webp" width="1024" height="573" alt="Vier Freunde klatschen auf dem Sofa beim gemeinsamen Spielen ab" loading="lazy" decoding="async">
         <h3>Premier-Abende</h3><p>Fünf Plätze, ein Voice, ein gemeinsames Ziel. Wer neu ist, spielt mit Leuten, die erklären statt schimpfen.</p><em>geplant</em>
       </li>
       <li>
-        <svg viewBox="0 0 200 120" width="200" height="120" aria-hidden="true"><path d="M20 60h160" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M60 24v72M124 38v44" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="m150 24 34 0-17 24z" fill="currentColor"/></svg>
+        <img src="img/stream-doc.webp" width="1024" height="573" alt="Streamender Mensch mit Mütze von hinten vor drei Monitoren und Mikrofon" loading="lazy" decoding="async">
         <h3>Demo-Reviews</h3><p>Ehrlich und nett. Erst zwei Dinge, die gut waren, dann eine Sache zum Üben. Nur mit Demos, die jemand selbst einreicht.</p><em>geplant</em>
       </li>
       <li>
-        <svg viewBox="0 0 200 120" width="200" height="120" aria-hidden="true"><path d="M20 20h44v30h40M20 80h44V50M180 20h-44v30h-40M180 80h-44V50M100 50v52" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img src="img/lan-abend.webp" width="1024" height="573" alt="LAN-Abend: viele Leute an ihren Rechnern unter Lichterketten" loading="lazy" decoding="async">
         <h3>Respect Cup</h3><p>Ein kleines Turnier, bei dem auch zählt, wie ihr miteinander redet. Die Regeln entstehen gemeinsam mit der Community.</p><em>geplant</em>
       </li>
     </ol>
@@ -1097,9 +1217,9 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 
 <!-- ==================== STORE ==================== -->
 <div class="view" id="store">
-<header class="head">
-  <div class="wrap"><h1>Zum Anfassen</h1><p>Entwürfe für echte Dinge. Sie haben nichts mit den Punkten zu tun, und kaufen kannst du hier noch nichts.</p>
-  <svg class="relief" data-relief="M28 16 8 32l12 16 10-6v52h54V42l10 6 12-16-20-16c-8 14-30 14-38 0z" viewBox="0 0 130 110" width="390" height="330" aria-hidden="true"></svg></div>
+<header class="head head--photo">
+  <img class="head__photo" src="img/desk-topdown.webp" width="1024" height="573" alt="" loading="lazy" decoding="async">
+  <div class="wrap"><h1>Zum Anfassen</h1><p>Entwürfe für echte Dinge. Sie haben nichts mit den Punkten zu tun, und kaufen kannst du hier noch nichts.</p></div>
   <nav class="sub" aria-label="Store"><div class="wrap"><a href="#store/merch">Merch</a><a href="#store/code">Code einlösen</a><a href="#store/voting">Nächster Druck</a><a href="#store/partner">Partner</a></div></nav>
 </header>
 <section class="panel" id="p-merch" aria-labelledby="merch-title">
@@ -1128,7 +1248,11 @@ addEventListener('load', function () { document.documentElement.classList.add('i
 <section class="panel" id="p-partner" aria-labelledby="partner-title">
   <div class="wrap">
     <h2 id="partner-title" class="display">Wer zahlt, steht dran</h2><p class="lead">Noch gibt es keine Partner. So würde es aussehen, wenn es welche gibt.</p>
-    <ul class="partners"><li><em>Partner</em><h3>Platz für Audio</h3><p>Headsets und Mikrofone, die wir selbst benutzt haben. Mit Pro und Contra.</p></li><li><em>Partner</em><h3>Platz für Druck</h3><p>Eine Druckerei für Patches und Shirts, die einzeln auf Bestellung fertigt.</p></li><li><em>Anzeige</em><h3>Platz für eine Anzeige</h3><p>Ein ruhiges Feld, ohne Tracking und ohne Bewegung. Das Wort „Anzeige“ steht immer ganz oben.</p></li></ul>
+    <ul class="fcards partners">
+      <li class="fcard" data-shot="headset-wasser"><div class="fcard__img"><img src="img/headset-wasser.webp" width="1024" height="573" alt="Headset neben einem Glas Wasser auf einem Holztisch" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Partner</b> Platzhalter</p><h3>Platz für Audio</h3><p>Headsets und Mikrofone, die wir selbst benutzt haben. Mit Pro und Contra.</p></div></li>
+      <li class="fcard" data-shot="desk-topdown"><div class="fcard__img"><img src="img/desk-topdown.webp" width="1024" height="573" alt="Schreibtisch von oben: Tastatur, Headset, Notizbuch, Tee und Mauspad" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Partner</b> Platzhalter</p><h3>Platz für Druck</h3><p>Eine Druckerei für Patches, Matten und Shirts, die einzeln auf Bestellung fertigt.</p></div></li>
+      <li class="fcard" data-shot="supplement"><div class="fcard__img"><img src="img/supplement.webp" width="1024" height="573" alt="Dunkelblaue Dose ohne Marke neben Kapseln und einem Glas Wasser" loading="lazy" decoding="async"></div><div class="fcard__body"><p class="fcard__meta"><b>Anzeige</b> Platzhalter</p><h3>Platz für eine Anzeige</h3><p>Neutrales Beispielprodukt ohne Marke. Bei Nahrungsergänzung stünde hier nur, was drin ist, nie was es angeblich kann.</p></div></li>
+    </ul>
     <h2 class="gap">Das nehmen wir nie an</h2>
     <ul class="nono"><li>Case-Seiten</li><li>Skin-Wetten</li><li>Glücksspiel</li><li>Unerlaubte Hilfsmittel</li><li>Gesundheitsversprechen</li></ul>
     <p><a class="textlink" href="#legal/werbung">Unsere Regeln für Werbung</a></p>
@@ -1160,6 +1284,7 @@ addEventListener('load', function () { document.documentElement.classList.add('i
   </div>
   <div class="wrap foot__base">
     <p>counterstrike.one ist ein Community-Projekt von Christian Lorenz (CHRISP) und steht in keiner Verbindung zu Valve. Counter-Strike ist eine Marke der Valve Corporation.</p>
+    <p data-pilot>Pilotbilder — echte Community-Fotos vor öffentlichem Start ersetzen.</p>
     <p>Entwurfsfassung – Zugangsdaten und Kanal-Links folgen nach Freigabe durch Christian Lorenz.</p>
   </div>
 </footer>

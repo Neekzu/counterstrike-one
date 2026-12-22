@@ -72,6 +72,7 @@ const fresh = () => ({
   me: 'gast', people: {}, days: [], earned: {}, coop: { day: '', n: 0 }, vibe: { mood: 'auto', mate: false, pause: 0 },
   social: { posts: [], comments: [], likes: {}, awards: {}, helpful: {}, reviews: [], reports: [], hidden: [], rules: [] },
   guard: { packs: 3, minutes: 120, next: null, lock: 0, day: '', opened: 0, used: 0, row: 0 },
+  atem: 0, seen: [],
   polls: {}, events: [], cup: { team: '', kind: 'team', checked: false, tips: {} }, cart: [], wish: [], codes: [], votes: { pick: '', keep: [] },
 });
 const data = fresh();
@@ -375,7 +376,8 @@ function startHero() {
   hero.addEventListener('pointerleave', () => { px = null; worker.postMessage({ move: [0, 0, 0] }); });
 }
 const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
-if (document.readyState === 'complete') idle(startHero); else addEventListener('load', () => idle(startHero), { once: true });
+/* Die Marke liegt weiter unten auf der Startseite. Der Thread startet erst, wenn sie in die Nähe kommt. */
+new IntersectionObserver((seen, watch) => { if (seen.some((e) => e.isIntersecting)) { watch.disconnect(); idle(startHero); } }, { rootMargin: '600px 0px' }).observe($('.hero'));
 
 /* ---------- Kodex ---------- */
 $('[data-joke]').addEventListener('click', (e) => {
@@ -528,7 +530,8 @@ first('news', () => {
     const title = el('h3'), text = el('p'), links = el('div', { className: 'feed__links' });
     if (u.go) { const a = el('a', { href: u.go[0], textContent: u.go[1] }); if (u.go[2]) a.dataset.drill = u.go[2]; links.append(a); }
     if (u.url) { const a = el('a', { href: u.url, target: '_blank', rel: 'noopener noreferrer', textContent: u.link }); a.insertAdjacentHTML('beforeend', outIcon); links.append(a); }
-    return { u, title, text, node: el('article', {}, meta, el('div', {}, title, text), links), find: plain(`${u.title} ${u.text} ${NAMES[u.cat]} ${u.date ? u.date.split('-').reverse().join('.') : ''}`) };
+    const pic = el('div', { className: 'feed__pic' }); pic.innerHTML = cs1.newsPic(u);
+    return { u, title, text, node: el('article', {}, pic, meta, el('div', {}, title, text), links), find: plain(`${u.title} ${u.text} ${NAMES[u.cat]} ${u.date ? u.date.split('-').reverse().join('.') : ''}`) };
   });
   const none = el('p', { className: 'feed__none', hidden: true });
   $('[data-feed]').append(...items.map((i) => i.node), none);
@@ -561,6 +564,6 @@ first('news', () => {
   paint();
 });
 
-Object.assign(cs1, { $, $$, el, clamp, still, loop, usd, num, lastMatch, toast, copy, data, save, badge, wipe, watchers, onRoute, first, go, openDrill() {} });
+Object.assign(cs1, { $, $$, el, clamp, still, loop, usd, num, lastMatch, toast, copy, data, save, badge, wipe, watchers, onRoute, first, go, CHANNELS, openDrill() {} });
 render(history.state?.y);
 })();

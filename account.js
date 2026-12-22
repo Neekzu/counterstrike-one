@@ -65,7 +65,7 @@ const bestOf = (id) => (cs1.PEOPLE[id] ? cs1.PEOPLE[id].best : data.best);
 const badgesOf = (id) => (cs1.PEOPLE[id] ? cs1.PEOPLE[id].badges : data.badges);
 Object.assign(cs1, { person, me, isMe, bestOf, badgesOf });
 const touch = () => { save(); cs1.emit('me'); };
-cs1.touch = touch;
+cs1.touch = touch; cs1.dayKey = today;
 
 /* ---------- Punkte ---------- */
 const PAY = { warmup: [20, 6], breath: [20, 3], quiz: [15, 4], drill: [15, 5], post: [10, 2], comment: [5, 4], event: [10, 2], duel: [15, 5], badge: [30, 12], review: [10, 2], daily: [25, 1] };
@@ -97,7 +97,7 @@ function unlock(id, why) {
 }
 cs1.unlock = unlock;
 cs1.on('spiel', () => { earn('warmup'); chip(); });
-cs1.on('atem', () => { earn('breath'); chip(); });
+cs1.on('atem', () => { data.atem++; earn('breath'); chip(); });
 cs1.on('badge', () => earn('badge'));
 
 /* ---------- Player Card als SVG ---------- */
@@ -201,27 +201,38 @@ const accounts = () => ['gast', ...Object.keys(data.people).filter((id) => id.st
 function paintDialog(note = '') {
   const p = me();
   dialog.innerHTML = `<div class="sheet__in"><div class="sheet__top"><h2 id="konto-titel">Dein Konto</h2><button class="btn btn--line" type="button" data-close>Schließen</button></div>
-<div class="konto"><div><h3>Neues Konto</h3><p>Du bekommst einen eigenen Schlüssel. Kein Passwort, keine Mail, kein Cookie. Er bleibt auf diesem Gerät.</p><form data-new><label class="field"><span>Nick</span><input type="text" name="nick" maxlength="16" autocomplete="off" required value="${esc(data.mate.nick)}"></label><button class="btn btn--main" type="submit">Schlüssel erzeugen</button></form><p class="feedback" role="status" data-note>${esc(note)}</p></div>
-<div><h3>Anmelden als</h3><ul class="konto__list">${accounts().map((id) => { const q = person(id); return `<li><button type="button" data-login="${id}" aria-pressed="${isMe(id)}">${cs1.emblem(q.emblem, 26)}<span><b>${esc(q.name)}</b><small>${cs1.PEOPLE[id] ? 'Demo-Konto' : id === 'gast' ? 'ohne Schlüssel' : esc(id.slice(0, 14))}</small></span></button></li>`; }).join('')}</ul></div></div>
+<div class="steam"><button class="btn steam__go" type="button" data-steam><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-key"/></svg>Mit Steam anmelden</button><p><b>Demo:</b> Es öffnet sich kein Steam, und es wird nichts gesendet. Du bekommst ein Beispielkonto auf diesem Gerät.</p></div>
+<div class="konto"><div><h3>Mit Schlüssel, ohne Steam</h3><p>Funktioniert wie ein Passkey: Du bekommst einen eigenen Schlüssel. Kein Passwort, keine Mail, kein Cookie. Er bleibt auf diesem Gerät.</p><form data-new><label class="field"><span>Nick</span><input type="text" name="nick" maxlength="16" autocomplete="off" required value="${esc(data.mate.nick)}"></label><button class="btn btn--main" type="submit">Schlüssel erzeugen</button></form><p class="feedback" role="status" data-note>${esc(note)}</p></div>
+<div><h3>Anmelden als</h3><ul class="konto__list">${accounts().map((id) => { const q = person(id); return `<li><button type="button" data-login="${id}" aria-pressed="${isMe(id)}">${cs1.emblem(q.emblem, 26)}<span><b>${esc(q.name)}</b><small>${cs1.PEOPLE[id] ? 'Demo-Konto' : id === 'gast' ? 'ohne Schlüssel' : `${q.via === 'steam' ? 'Steam-Demo, ' : ''}${esc(id.slice(0, 14))}`}</small></span></button></li>`; }).join('')}</ul></div></div>
 <div class="stimmung"><h3>Stimmung</h3><div class="switch"><div role="group" aria-label="Stimmung der Seite">${[['auto', 'Nach Uhrzeit'], ['fokus', 'Klarer Fokus'], ['abend', 'Ruhiger Abend']].map(([k, n]) => `<button type="button" data-mood="${k}" aria-pressed="${data.vibe.mood === k}">${n}</button>`).join('')}</div></div>
 <label class="tick"><input type="checkbox" data-mate-on ${data.vibe.mate ? 'checked' : ''}><i><svg width="20" height="20" aria-hidden="true"><use href="#check"/></svg></i><span><strong>Dein ruhiger Mate</strong>Sitzt unten in der Ecke und sagt ab und zu etwas Nettes. Er zählt nichts und wird nie traurig, wenn du gehst.</span></label>
 <div class="switch" ${data.vibe.mate ? '' : 'hidden'}><div role="group" aria-label="An Pausen erinnern">${[[0, 'Keine Pausen'], [30, '30 Min.'], [60, '60 Min.'], [90, '90 Min.']].map(([k, n]) => `<button type="button" data-pause="${k}" aria-pressed="${(data.vibe.pause || 0) === k}">${n}</button>`).join('')}</div></div></div>
 <p class="konto__links"><a href="#profil/${data.me}">Mein Profil</a><a href="#privat">Was hier gespeichert ist</a></p></div>`;
+}
+/** Legt ein Konto mit eigenem Schlüssel an. Was du als Gast erspielt hast, zieht mit um. */
+async function enter(nick, more = {}) {
+  let id = ''; try { id = await makeKey(); } catch { /* unten erklärt */ }
+  if (!id) { $('[data-note]', dialog).textContent = 'Dein Browser gibt hier keinen Schlüssel frei. Öffne die Seite über https und nicht im privaten Fenster.'; return ''; }
+  const guest = data.people.gast; data.people[id] = { ...(guest || blank(nick)), name: nick, ...more }; if (guest) data.people.gast = blank('Gast');
+  data.me = id; touch(); return id;
 }
 dialog.addEventListener('submit', async (e) => {
   e.preventDefault();
   const nick = e.target.elements.nick.value.trim(); if (!nick) return;
   const used = Object.values(cs1.PEOPLE).some((q) => q.name.toLowerCase() === nick.toLowerCase());
   if (used) { $('[data-note]', dialog).textContent = 'Der Name gehört einem Demo-Konto. Nimm bitte einen anderen.'; return; }
-  let id = ''; try { id = await makeKey(); } catch { /* unten erklärt */ }
-  if (!id) { $('[data-note]', dialog).textContent = 'Dein Browser gibt hier keinen Schlüssel frei. Öffne die Seite über https und nicht im privaten Fenster.'; return; }
-  /* Was du als Gast erspielt hast, zieht mit um. */
-  const guest = data.people.gast; data.people[id] = { ...(guest || blank(nick)), name: nick }; if (guest) data.people.gast = blank('Gast');
-  data.me = id; if (!data.mate.nick) data.mate.nick = nick; touch(); paintDialog(`Willkommen, ${nick}. Deine ID: ${id}`);
+  const id = await enter(nick); if (!id) return;
+  if (!data.mate.nick) { data.mate.nick = nick; save(); } paintDialog(`Willkommen, ${nick}. Deine ID: ${id}`);
 });
 dialog.addEventListener('click', async (e) => {
   const b = e.target.closest('button, a'); if (e.target === dialog || b?.matches('[data-close], a')) { dialog.close(); return; }
   if (!b) return;
+  if ('steam' in b.dataset) {
+    const old = Object.keys(data.people).find((k) => data.people[k].via === 'steam');
+    if (old && await prove(old)) { data.me = old; touch(); paintDialog(`Willkommen zurück, ${me().name}.`); return; }
+    b.disabled = true; const name = data.mate.nick || 'Steam-Demo'; if (await enter(name, { via: 'steam' })) paintDialog(`Angemeldet als ${name}. Das ist ein Demo-Konto ohne Verbindung zu Steam.`); else b.disabled = false;
+    return;
+  }
   if (b.dataset.login) { const id = b.dataset.login; if (id.startsWith('cs1_') && !await prove(id)) { $('[data-note]', dialog).textContent = 'Der Schlüssel zu diesem Konto fehlt auf diesem Gerät.'; return; } data.me = id; touch(); paintDialog(`Angemeldet als ${me().name}.`); }
   if (b.dataset.mood) { data.vibe.mood = b.dataset.mood; paintVibe(); save(); paintDialog(); }
   if (b.dataset.pause) { data.vibe.pause = +b.dataset.pause; awake = Date.now(); save(); paintDialog(); }
@@ -229,8 +240,10 @@ dialog.addEventListener('click', async (e) => {
 dialog.addEventListener('change', (e) => { if (!e.target.matches('[data-mate-on]')) return; data.vibe.mate = e.target.checked; save(); paintVibe(); paintDialog(); if (data.vibe.mate) mateSay('Hallo. Ich bin da, wenn du magst.'); });
 const open = (note) => { paintDialog(typeof note === 'string' ? note : ''); if (!dialog.open) dialog.showModal(); };
 cs1.openAccount = open;
-$('[data-konto]').addEventListener('click', open);
-const paintBar = () => { const p = me(); $('[data-konto]').innerHTML = `${cs1.emblem(p.emblem, 22)}<span>${esc(p.name)}</span><b>${p.points}</b>`; $('[data-konto]').setAttribute('aria-label', `Konto von ${p.name}, ${p.points} Punkte`); $$('[data-greeting]').forEach(g => { g.textContent = greeting(); }); };
+$('[data-konto]').addEventListener('click', open); $('[data-join]').addEventListener('click', open);
+const paintBar = () => { const p = me(), guest = data.me === 'gast';
+  $('[data-konto]').innerHTML = guest ? `<svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><span>Anmelden<small>${esc(p.name)} <b>${p.points}</b></small></span>` : `${cs1.emblem(p.emblem, 22)}<span>${esc(p.name)}<small><b>${p.points}</b> Punkte</small></span>`;
+  $('[data-konto]').setAttribute('aria-label', guest ? `Anmelden. Du bist ${p.name} mit ${p.points} Punkten` : `Konto von ${p.name}, ${p.points} Punkte`); $$('[data-greeting]').forEach(g => { g.textContent = greeting(); }); };
 cs1.on('me', paintBar);
 watchers.push(() => { const b = $('[data-konto] b'); if (b && +b.textContent !== me().points) paintBar(); });
 cs1.fame = () => ({ karma: 0, total: 0, by: {} });

@@ -16,8 +16,10 @@ cs1.PEOPLE = {
 cs1.POSTS = [
   { id: 'p1', by: 'chrisp', tags: ['community'], de: 'Welcome to cs1, home of the beloved crazy ones. Bitte macht das hier zu einem guten Ort für alle. Respekt und Menschlichkeit sind immer willkommen.', en: 'Welcome to cs1 – home of the beloved crazy ones. Please make this a happy place for everyone. Respect and humanism are always appreciated.', likes: ['mira', 'tobi', 'lotte'], awards: { Positivity: ['mira', 'lotte'] }, comments: [
     { id: 'p1a', by: 'lotte', de: 'Als Neue kann ich sagen: klappt bisher ganz gut hier.', en: 'As the new one I can say: works pretty well so far.', likes: ['mira', 'tobi'], replies: [{ id: 'p1b', by: 'tobi', de: 'Warte, bis du meine Bierdeckel siehst.', en: 'Wait until you see my beer mats.', likes: ['lotte'] }] }] },
-  { id: 'p2', by: 'mira', tags: ['fairplay', 'mental'], de: 'Gestern nach einem Teamflash kam im Voice nur: „Sorry, mein Fehler.“ Zwei Sekunden, und die Stimmung war gerettet. So einfach kann das sein.', en: 'Yesterday after a teamflash all we heard on voice was: “Sorry, my bad.” Two seconds and the mood was saved. It can be that easy.', likes: ['tobi', 'lotte'], awards: { Fairplay: ['lotte'] }, comments: [
+  { id: 'p2', by: 'mira', tags: ['fairplay', 'mental'], de: 'Gestern nach einem Teamflash kam im Voice nur: „Sorry, mein Fehler.“ Zwei Sekunden, und die Stimmung war gerettet. So einfach kann das sein.', en: 'Yesterday after a teamflash all we heard on voice was: “Sorry, my bad.” Two seconds and the mood was saved. It can be that easy.', likes: ['tobi', 'lotte'], awards: { Fairplay: ['lotte'] }, photo: 'post-faustcheck', comments: [
     { id: 'p2a', by: 'tobi', de: 'Ich war’s. Ich steh dazu.', en: 'It was me. I own it.', likes: ['mira', 'lotte'], replies: [{ id: 'p2b', by: 'mira', de: 'Und den Clutch danach hast du auch gewonnen. Alles gut.', en: 'And you won the clutch right after. All good.', likes: ['tobi'] }] }] },
+  { id: 'p13', by: 'lotte', tags: ['bild', 'einstieg'], de: 'Mein Platz nach drei Monaten CS2: Tee, Notizbuch und eine Liste mit Dingen, die ich mich noch nicht getraut habe zu fragen.', en: 'My spot after three months of CS2: tea, a notebook and a list of things I have not dared to ask yet.', likes: ['mira', 'tobi', 'chrisp'], awards: { Positivity: ['mira'] }, photo: 'desk-topdown', comments: [
+    { id: 'p13a', by: 'mira', de: 'Frag. Wir haben alle mal gefragt, was ein Eco ist.', en: 'Ask. We all had to ask what an eco is once.', likes: ['lotte', 'tobi'], replies: [] }] },
   { id: 'p3', by: 'tobi', tags: ['taktik', 'clip'], de: 'Mirage, Connector smoken und dann zu dritt auf A. Sieht nach viel aus, sind aber nur drei Ansagen. Im Clip kannst du jeden Schritt einzeln ansehen.', en: 'Mirage: smoke Connector, then three of us go A. Looks like a lot, but it is only three calls. You can step through it in the clip.', likes: ['mira'], awards: { 'Perfekter Smoke': ['mira'] }, clip: 'execute', comments: [
     { id: 'p3a', by: 'lotte', de: 'Was mach ich, wenn der Smoke daneben geht?', en: 'What do I do if the smoke misses?', likes: [], replies: [{ id: 'p3b', by: 'tobi', de: 'Kurz sagen „Smoke offen“, dann eine Runde Default. Kein Drama.', en: 'Just say “smoke is open”, then play default. No drama.', likes: ['lotte', 'mira'] }] }] },
   { id: 'p4', by: 'lotte', tags: ['einstieg'], de: 'Ich drück beim Counter-Strafe die Gegentaste immer zu lang und lauf dann rückwärts. Hat jemand einen Trick?', en: 'When I counter-strafe I hold the opposite key too long and start running backwards. Any trick?', likes: ['mira'], awards: {}, go: ['#warmup/rhythmus', 'Rhythmus üben'], comments: [
@@ -29,7 +31,7 @@ cs1.POSTS = [
     { id: 'p8a', by: 'tobi', de: 'Grüß sie von mir.', en: 'Say hi from me.', likes: ['lotte', 'mira'], replies: [] }] },
   { id: 'p9', by: 'chrisp', tags: ['community', 'humor'], de: 'Ohrwürmer sind nichts Schlechtes.', en: 'Catchy tunes stuck in your head are not a bad thing.', likes: ['lotte', 'tobi'], awards: {}, comments: [] },
   { id: 'p10', by: 'tobi', tags: ['taktik', 'einstieg'], de: 'Wenn ihr Eco spielt, geht zusammen auf einen Spot. Fünf Pistolen an einer Stelle sind lästig, fünf einzelne sind Geschenke.', en: 'On an eco, go to one site together. Five pistols in one place are annoying, five alone are presents.', likes: ['mira', 'lotte'], awards: { 'Big Brain': ['lotte'] }, go: ['#academy/kaufen', 'Zum Buy-Rechner'], comments: [] },
-  { id: 'p11', by: 'mira', tags: ['mental'], de: 'Nach zwei Niederlagen am Stück steh ich jetzt immer auf und hol mir Wasser. Das dritte Match läuft danach fast immer besser. Oder ich geh schlafen.', en: 'After two losses in a row I now always get up and grab some water. The third match almost always goes better. Or I go to bed.', likes: ['tobi', 'lotte'], awards: { 'Mental-MVP': ['lotte'] }, comments: [] },
+  { id: 'p11', by: 'mira', tags: ['mental'], de: 'Nach zwei Niederlagen am Stück steh ich jetzt immer auf und hol mir Wasser. Das dritte Match läuft danach fast immer besser. Oder ich geh schlafen.', photo: 'wasserglas', en: 'After two losses in a row I now always get up and grab some water. The third match almost always goes better. Or I go to bed.', likes: ['tobi', 'lotte'], awards: { 'Mental-MVP': ['lotte'] }, comments: [] },
   { id: 'p12', by: 'chrisp', tags: ['community'], de: 'Neue Community-Admins können sich gerne vorstellen. Wir freuen uns, euch kennenzulernen.', en: 'New community admins are welcome to introduce themselves. We look forward to meeting you.', likes: ['mira'], awards: {}, go: ['#community/kodex', 'Zum Kodex'], comments: [] },
 ];
 
@@ -37,12 +39,12 @@ cs1.AWARDS = { Fairplay: 'M50 14v70M30 86h40M16 28h68M16 28 6 56h20zM84 28 74 56
 
 /* Reviews: persönliche Eindrücke der Demo-Konten, keine Tests im Labor. */
 cs1.REVIEWS = [
-  { id: 'r1', by: 'mira', cat: 'Maps', title: 'Cache', stars: 4, text: 'Drei Wege, klare Namen, kaum Sackgassen. Wer neu ist, findet sich hier am schnellsten zurecht.', pro: 'Leicht zu lernen', con: 'Squeaky quietscht bis in den Schlaf', helpful: ['lotte', 'tobi'], go: ['#academy/maps/cache', 'Map ansehen'] },
-  { id: 'r2', by: 'lotte', cat: 'Maps', title: 'Nuke', stars: 2, text: 'Zwei Etagen, und ich bin immer auf der falschen. Mit fünf Leuten, die reden, macht es trotzdem Spaß.', pro: 'Belohnt gute Ansagen', con: 'Oben oder unten? Ja.', helpful: ['mira'], go: ['#academy/maps/nuke', 'Map ansehen'] },
-  { id: 'r3', by: 'tobi', cat: 'Updates', title: 'Crosshair in Pixeln', stars: 4, text: 'Endlich sieht das Kreuz so aus, wie die Zahl sagt. Man muss sein altes nur einmal neu bauen.', pro: 'Schärfer, klarer, ehrlicher', con: 'Alte Codes sind hin', helpful: ['mira'], go: ['#academy/crosshair', 'Neu bauen'] },
-  { id: 'r4', by: 'lotte', cat: 'Updates', title: 'Map-Guides im Pausemenü', stars: 5, text: 'Ich steh da, halte die Maus auf den Punkt, werfe, und der Smoke sitzt. Mein ganzes Team war verwirrt.', pro: 'Lernen im echten Match', con: 'Nur die ersten Runden', helpful: ['mira', 'tobi'], go: ['#academy/maps', 'Zu den Maps'] },
-  { id: 'r5', by: 'mira', cat: 'Audio', title: 'Push-to-Talk auf der Maus', stars: 5, text: 'Daumentaste statt Tastatur. Seitdem redet mein Team nicht mehr über meine Tastatur.', pro: 'Finger bleiben auf WASD', con: 'Eine Woche Umgewöhnung', helpful: ['tobi', 'lotte'], go: ['#community/einstieg', 'Audio-Liste'] },
-  { id: 'r6', by: 'tobi', cat: 'Gear', title: 'Großes Mauspad', stars: 4, text: 'Hat mir mehr gebracht als jede neue Maus. Erst ausrechnen, wie viel Platz deine Sens braucht, dann kaufen.', pro: 'Günstig, hält ewig', con: 'Kein Platz mehr für Pizza', helpful: ['lotte'], go: ['#academy/crosshair', 'Platz ausrechnen'] },
+  { id: 'r1', by: 'mira', cat: 'Maps', title: 'Cache', pic: 'map:cache', stars: 4, text: 'Drei Wege, klare Namen, kaum Sackgassen. Wer neu ist, findet sich hier am schnellsten zurecht.', pro: 'Leicht zu lernen', con: 'Squeaky quietscht bis in den Schlaf', helpful: ['lotte', 'tobi'], go: ['#academy/maps/cache', 'Map ansehen'] },
+  { id: 'r2', by: 'lotte', cat: 'Maps', title: 'Nuke', pic: 'map:nuke', stars: 2, text: 'Zwei Etagen, und ich bin immer auf der falschen. Mit fünf Leuten, die reden, macht es trotzdem Spaß.', pro: 'Belohnt gute Ansagen', con: 'Oben oder unten? Ja.', helpful: ['mira'], go: ['#academy/maps/nuke', 'Map ansehen'] },
+  { id: 'r3', by: 'tobi', cat: 'Updates', title: 'Crosshair in Pixeln', pic: 'stream-doc', stars: 4, text: 'Endlich sieht das Kreuz so aus, wie die Zahl sagt. Man muss sein altes nur einmal neu bauen.', pro: 'Schärfer, klarer, ehrlicher', con: 'Alte Codes sind hin', helpful: ['mira'], go: ['#academy/crosshair', 'Neu bauen'] },
+  { id: 'r4', by: 'lotte', cat: 'Updates', title: 'Map-Guides im Pausemenü', pic: 'post-zuruecklehnen', stars: 5, text: 'Ich steh da, halte die Maus auf den Punkt, werfe, und der Smoke sitzt. Mein ganzes Team war verwirrt.', pro: 'Lernen im echten Match', con: 'Nur die ersten Runden', helpful: ['mira', 'tobi'], go: ['#academy/maps', 'Zu den Maps'] },
+  { id: 'r5', by: 'mira', cat: 'Audio', title: 'Push-to-Talk auf der Maus', pic: 'haende-maus', stars: 5, text: 'Daumentaste statt Tastatur. Seitdem redet mein Team nicht mehr über meine Tastatur.', pro: 'Finger bleiben auf WASD', con: 'Eine Woche Umgewöhnung', helpful: ['tobi', 'lotte'], go: ['#community/einstieg', 'Audio-Liste'] },
+  { id: 'r6', by: 'tobi', cat: 'Gear', title: 'Großes Mauspad', pic: 'desk-topdown', stars: 4, text: 'Hat mir mehr gebracht als jede neue Maus. Erst ausrechnen, wie viel Platz deine Sens braucht, dann kaufen.', pro: 'Günstig, hält ewig', con: 'Kein Platz mehr für Pizza', helpful: ['lotte'], go: ['#academy/crosshair', 'Platz ausrechnen'] },
 ];
 
 /* Galerie: eigene Grafiken aus demselben Baukasten wie die Seitenköpfe. */
@@ -57,6 +59,9 @@ cs1.ARTS = [
   { id: 'pause', title: 'Zwei Minuten', accent: 'teal', d: 'M34 18v64M66 18v64' },
   { id: 'lachen', title: 'Zehntes Lachen', accent: 'amber', d: 'M28 30v8M72 30v8M14 54c12 34 60 34 72 0' },
 ];
+
+/* Fotos in der Galerie, in dieser Reihenfolge vor den Grafiken. */
+cs1.SHOTS = [['lan-abend', 'Einer von diesen Abenden'], ['stream-mira', 'Mikro an'], ['altstadt-gasse', 'Fast wie Inferno'], ['post-faustcheck', 'Gut gespielt'], ['fenster-atmen', 'Kurz raus'], ['wuestenhof', 'Goldene Stunde'], ['stream-lotte', 'Konzentriert'], ['freunde-sofa', 'Clutch gewonnen'], ['desk-topdown', 'Aufgeräumt für zehn Minuten'], ['haende-maus', 'Warmgespielt'], ['stream-doc', 'Demo läuft'], ['post-zuruecklehnen', 'Feierabend'], ['wasserglas', 'Wichtigstes Zubehör']];
 
 /* Taktik-Clips. Jede Figur läuft von Ort zu Ort: [Sekunde, Ort]. Orte und Wege stehen in data.js. */
 cs1.CLIPS = {
@@ -83,9 +88,9 @@ cs1.CLIPS = {
 };
 
 cs1.EVENTS = [
-  { id: 'e1', title: 'Premier-Abend für Neue', day: 5, time: '20:00', min: 150, where: 'TeamSpeak 3, Raum „Spielrunden“', online: true, text: 'Fünf Plätze, ein Voice. Wir spielen zwei Maps und reden danach zehn Minuten.', going: ['mira', 'lotte'] },
-  { id: 'e2', title: 'Demo-Review mit Tobi', day: 0, time: '18:30', min: 60, where: 'TeamSpeak 3 und Stream', online: true, text: 'Bring eine Demo mit. Erst zwei gute Dinge, dann eine Sache zum Üben.', going: ['tobi', 'lotte'] },
-  { id: 'e3', title: 'Teamabend, online und vor Ort', day: 6, time: '19:00', min: 240, where: 'Ort folgt, dazu ein offener Voice-Raum', online: false, text: 'Einige treffen sich, die anderen sind per Voice dabei. Gespielt wird gemischt, niemand sitzt allein.', going: ['mira', 'tobi', 'lotte'] },
+  { id: 'e1', title: 'Premier-Abend für Neue', photo: 'freunde-sofa', day: 5, time: '20:00', min: 150, where: 'TeamSpeak 3, Raum „Spielrunden“', online: true, text: 'Fünf Plätze, ein Voice. Wir spielen zwei Maps und reden danach zehn Minuten.', going: ['mira', 'lotte'] },
+  { id: 'e2', title: 'Demo-Review mit Tobi', photo: 'stream-doc', day: 0, time: '18:30', min: 60, where: 'TeamSpeak 3 und Stream', online: true, text: 'Bring eine Demo mit. Erst zwei gute Dinge, dann eine Sache zum Üben.', going: ['tobi', 'lotte'] },
+  { id: 'e3', title: 'Teamabend, online und vor Ort', photo: 'lan-abend', day: 6, time: '19:00', min: 240, where: 'Ort folgt, dazu ein offener Voice-Raum', online: false, text: 'Einige treffen sich, die anderen sind per Voice dabei. Gespielt wird gemischt, niemand sitzt allein.', going: ['mira', 'tobi', 'lotte'] },
 ];
 
 cs1.TEAMS = [

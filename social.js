@@ -33,7 +33,8 @@ const when = (at) => { if (!at) return 'Beispiel'; const m = Math.round((Date.no
 Object.assign(cs1, { face, nameLink });
 
 /* ---------- Eigene Grafiken ---------- */
-cs1.artSvg = (id) => { const a = cs1.ARTS.find((x) => x.id === id), c = cs1.HEX[a.accent], n = cs1.ARTS.indexOf(a), u = `g${id}${Math.floor(Math.random() * 1e6)}`; return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" class="art" role="img" aria-label="${esc(a.title)}"><defs><radialGradient id="${u}" cx="${a.accent === 'amber' ? 1 : 0}" cy="${a.accent === 'amber' ? 0 : 1}" r="1.050"><stop offset="0" stop-color="${c[0]}" stop-opacity=".62"/><stop offset="1" stop-color="${c[0]}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="#16203A"/><rect width="400" height="300" fill="url(#${u})"/><g transform="translate(${[74, 90, 66, 82, 70, 76, 72, 78, 76][n]} ${[26, 18, 16, 22, 24, 14, 12, 26, 12][n]}) scale(2.55)">${cs1.solid(a.d, 13, c, 20)}</g></svg>`; };
+/* Der Verlauf ist CSS, nicht SVG: Ein SVG-Verlauf braucht einen eigenen Shader und hielt den Feed beim ersten Mal 130 ms an. */
+cs1.artSvg = (id) => { const a = cs1.ARTS.find((x) => x.id === id), c = cs1.HEX[a.accent], n = cs1.ARTS.indexOf(a); return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" class="art" style="background:radial-gradient(105% 105% at ${a.accent === 'amber' ? '100% 0' : '0 100%'}, ${c[0]}9E, ${c[0]}00), #16203A" role="img" aria-label="${esc(a.title)}"><g transform="translate(${[74, 90, 66, 82, 70, 76, 72, 78, 76][n]} ${[26, 18, 16, 22, 24, 14, 12, 26, 12][n]}) scale(2.55)">${cs1.solid(a.d, 13, c, 20)}</g></svg>`; };
 
 /* ---------- Medien ---------- */
 const urls = new Map();

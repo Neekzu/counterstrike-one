@@ -214,10 +214,11 @@ $$('[data-relief]').forEach((svg) => {
 function heroWorker() {
   const FRAGMENT = `
 precision highp float;
-uniform vec2 uRes, uMid, uCam; uniform float uUnit, uGap;
+uniform vec2 uRes, uMid, uCam; uniform float uUnit, uGap; uniform vec3 uLight;
 const float D = .24, WALL = -.5, BEVEL = .022, R = .1;
 const vec3 NIGHT = vec3(15., 23., 42.) / 255., AMBER = vec3(245., 158., 11.) / 255., TEAL = vec3(16., 185., 129.) / 255.;
-const vec3 L = vec3(.42, .56, .714);
+/* Licht kommt von rechts oben und wandert mit dem Zeiger. Schatten, Kanten und Glanz folgen ihm. */
+#define L uLight
 
 float seg(vec2 p, vec2 a, vec2 b) { p -= a; b -= a; return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)); }
 /* x = Abstand zur Eins (Amber), y = Abstand zu den drei übrigen Armen (Teal). Maße aus dem SVG. */
@@ -281,6 +282,8 @@ void main() {
 
   const REST = { x: -.95, y: -.7 };
   const cam = { x: REST.x, y: REST.y, vx: 0, vy: 0, tx: REST.x, ty: REST.y };
+  const LAMP = [.42, .56], sun = { x: LAMP[0], y: LAMP[1], vx: 0, vy: 0, tx: LAMP[0], ty: LAMP[1] };
+  let roll = 0;
   let gl, at, canvas, calm, gap, gapV = 0, spread = 0, visible = true, frameId = 0, last = 0;
 
   /** Feder exakt gelöst (kritisch gedämpft), dadurch gleich bei 60 und 1000 Hz. */
@@ -291,6 +294,8 @@ void main() {
   const draw = () => {
     gl.uniform2f(at.uCam, cam.x, cam.y);
     gl.uniform1f(at.uGap, gap);
+    const n = Math.hypot(sun.x, sun.y, .714);
+    gl.uniform3f(at.uLight, sun.x / n, sun.y / n, .714 / n);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const frame = (now) => {
@@ -298,10 +303,12 @@ void main() {
     last = now;
     spread *= Math.exp(-7 * dt);
     [cam.x, cam.vx] = spring(cam.x, cam.vx, cam.tx, 9, dt);
-    [cam.y, cam.vy] = spring(cam.y, cam.vy, cam.ty, 9, dt);
+    [cam.y, cam.vy] = spring(cam.y, cam.vy, cam.ty + roll, 9, dt);
+    [sun.x, sun.vx] = spring(sun.x, sun.vx, sun.tx, 7, dt);
+    [sun.y, sun.vy] = spring(sun.y, sun.vy, sun.ty, 7, dt);
     [gap, gapV] = spring(gap, gapV, Math.min(spread, .2), 11, dt);
-    const moving = Math.abs(cam.x - cam.tx) + Math.abs(cam.y - cam.ty) + Math.abs(cam.vx) + Math.abs(cam.vy) + gap + Math.abs(gapV) + spread > .004;
-    if (!moving) { gap = spread = 0; cam.x = cam.tx; cam.y = cam.ty; }
+    const moving = Math.abs(cam.x - cam.tx) + Math.abs(cam.y - cam.ty - roll) + Math.abs(sun.x - sun.tx) + Math.abs(sun.y - sun.ty) + Math.abs(sun.vx) + Math.abs(sun.vy) + Math.abs(cam.vx) + Math.abs(cam.vy) + gap + Math.abs(gapV) + spread > .004;
+    if (!moving) { gap = spread = 0; cam.x = cam.tx; cam.y = cam.ty + roll; sun.x = sun.tx; sun.y = sun.ty; }
     draw();
     frameId = moving && visible ? requestAnimationFrame(frame) : 0;
   };
@@ -326,14 +333,18 @@ void main() {
       gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
     }
     gl.bindAttribLocation(program, 0, 'p');
+    /* Übersetzen dauert beim ersten Besuch bis zu einer Sekunde. Der Browser macht das nebenher, gefragt wird erst,
+       wenn er fertig ist. Eine frühere Frage würde die ganze Seite anhalten. */
+    const side = gl.getExtension('KHR_parallel_shader_compile');
     gl.linkProgram(program);
+    if (side) while (!gl.getProgramParameter(program, side.COMPLETION_STATUS_KHR)) await new Promise((yes) => setTimeout(yes, 24));
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    at = Object.fromEntries(['uRes', 'uMid', 'uCam', 'uUnit', 'uGap'].map((n) => [n, gl.getUniformLocation(program, n)]));
+    at = Object.fromEntries(['uRes', 'uMid', 'uCam', 'uUnit', 'uGap', 'uLight'].map((n) => [n, gl.getUniformLocation(program, n)]));
     canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frameId); at = null; postMessage('off'); });
     place();
     postMessage('live');
@@ -343,7 +354,8 @@ void main() {
     if (data.canvas) { canvas = data.canvas; calm = data.calm; gap = calm ? 0 : .5; box = data.box; start(); return; }
     if (data.box) { box = data.box; if (at) place(); }
     if ('visible' in data) visible = data.visible;
-    if (data.move) { cam.tx = REST.x + data.move[0]; cam.ty = REST.y + data.move[1]; spread = Math.min(spread + data.move[2], .24); }
+    if (data.move) { cam.tx = REST.x + data.move[0]; cam.ty = REST.y + data.move[1]; spread = Math.min(spread + data.move[2], .24); [sun.tx, sun.ty] = data.lamp || LAMP; }
+    if ('roll' in data) roll = data.roll;
     wake();
   };
 }
@@ -367,17 +379,23 @@ function startHero() {
 
   /* Wie im Spiel: Bewegung öffnet das Fadenkreuz, Ruhe schließt es. */
   let px = null, py = null;
+  /* Das Licht steht dort, wo der Zeiger ist, gesehen von der Mitte der Marke. */
+  const lampAt = (e) => { const m = mark.getBoundingClientRect(); return [Math.max(-.75, Math.min(.75, (e.clientX - m.left - m.width / 2) / m.width * 1.1)), Math.max(-.6, Math.min(.75, -(e.clientY - m.top - m.height / 2) / m.height * 1.1 + .15))]; };
+  /* Beim Scrollen dreht sich der Körper leicht mit, auch ohne Maus. */
+  let near = false;
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; }).observe(hero);
+  addEventListener('scroll', () => { if (near) { const r = hero.getBoundingClientRect(); worker.postMessage({ roll: Math.max(-1, Math.min(1, (r.top + r.height / 2) / innerHeight - .5)) * 1.1 }); } }, { passive: true });
   hero.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     const way = px === null ? 0 : Math.hypot(e.clientX - px, e.clientY - py) * .0011;
     px = e.clientX; py = e.clientY;
-    worker.postMessage({ move: [(px / innerWidth - .5) * 2.6, -(py / innerHeight - .5) * 2, way] });
+    worker.postMessage({ move: [(px / innerWidth - .5) * 2.6, -(py / innerHeight - .5) * 2, way], lamp: lampAt(e) });
   }, { passive: true });
   hero.addEventListener('pointerleave', () => { px = null; worker.postMessage({ move: [0, 0, 0] }); });
 }
 const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
 /* Die Marke liegt weiter unten auf der Startseite. Der Thread startet erst, wenn sie in die Nähe kommt. */
-new IntersectionObserver((seen, watch) => { if (seen.some((e) => e.isIntersecting)) { watch.disconnect(); idle(startHero); } }, { rootMargin: '600px 0px' }).observe($('.hero'));
+new IntersectionObserver((seen, watch) => { if (seen.some((e) => e.isIntersecting)) { watch.disconnect(); idle(startHero); } }, { rootMargin: '1800px 0px' }).observe($('.hero'));
 
 /* ---------- Kodex ---------- */
 $('[data-joke]').addEventListener('click', (e) => {

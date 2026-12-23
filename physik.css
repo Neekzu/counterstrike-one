@@ -1,0 +1,173 @@
+/* counterstrike.one – Licht, Tiefe und Bewegung. Lädt zuletzt.
+   Scroll-Bewegungen laufen als Zeitachsen im Compositor, Zeiger-Bewegungen rechnet physik.js. Text wird nie ausgeblendet. */
+
+/* ---------- Szenen: Foto in einem Rahmen, damit es sich darin bewegen kann ---------- */
+.cover__scene, .head__scene { position: absolute; overflow: hidden; overflow: clip; pointer-events: none; }
+.cover__scene { z-index: -2; inset: 0; }
+.cover__scene .cover__bg { z-index: auto; }
+.head__scene { z-index: -1; inset: 0 0 69px; }
+.head__scene .head__photo { z-index: auto; height: 100%; }
+[data-mood="fokus"] .head__scene { display: none; }
+.cone { position: absolute; left: 0; top: 0; width: 680px; height: 680px; overflow: hidden; border-radius: 50%; -webkit-mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, .62) 34%, rgba(0, 0, 0, .2) 68%, transparent); mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, .62) 34%, rgba(0, 0, 0, .2) 68%, transparent); will-change: transform; }
+.cone > img { position: absolute; top: 0; right: auto; left: 0; max-width: none; filter: brightness(2) saturate(1.12) contrast(1.04); will-change: transform; }
+html:not(.fx) .cone { display: none; }
+
+/* ---------- Licht auf Karten: weicher Schein auf der Fläche, heller Saum an der Kante ---------- */
+:is(.tile, .kpi, .talk, .talks, .reviews li, .reviewform, .compose, .wishbox, .coop, .match, .cupjoin, .buy__in, .rooms, .server, .partners li, .steam, .rule) { position: relative; }
+.lit { position: absolute; z-index: 2; inset: 0; border-radius: inherit; overflow: hidden; overflow: clip; pointer-events: none; opacity: 0; transition: opacity .22s linear; }
+.lit__in, .lit__rim > i { position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, #fff), transparent); }
+.lit__in { opacity: .075; }
+.lit__rim { position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); overflow: hidden; overflow: clip; }
+.lit__rim > i { opacity: .95; }
+.tile--event > .lit .lit__in { opacity: .3; }
+.warm { position: fixed; z-index: -1; left: 0; bottom: 0; width: 320px; height: 240px; border-radius: 18px; opacity: .004; pointer-events: none; }
+
+/* ---------- Gegenstände: Glanzlicht wandert beim Neigen ---------- */
+.glare { position: absolute; inset: 0; border-radius: 8.67% / 6.19%; overflow: hidden; overflow: clip; pointer-events: none; }
+.glare > i { position: absolute; inset: -60%; background: radial-gradient(42% 34% at 50% 34%, rgba(255, 255, 255, .34), rgba(255, 255, 255, .07) 58%, transparent); }
+.glare--foil > i { background: radial-gradient(42% 34% at 50% 34%, rgba(255, 255, 255, .36), rgba(255, 255, 255, .06) 58%, transparent), linear-gradient(112deg, transparent 30%, rgba(94, 234, 190, .2) 38%, rgba(255, 214, 130, .26) 46%, rgba(255, 255, 255, .3) 50%, rgba(255, 190, 90, .24) 55%, rgba(80, 224, 180, .18) 63%, transparent 71%); }
+.fx .btn:active, .fx .pack--turn:not(.is-open):active { transform: none; }
+.album__card, .album__show button, .duel__hand button { position: relative; }
+.fx :is(.album__card, .duel__hand button):hover { transform: none; }
+.fx :is(.album__card, .duel__hand button, .gallery li > button > *) { transition: none; }
+
+/* ---------- Fallende Teile ---------- */
+.fall { position: fixed; z-index: 40; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; contain: strict; }
+.fall > * { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.bit { width: 26px; height: 9px; border-radius: 9px; background: var(--amber); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4); }
+.bit--1 { background: var(--teal); }
+.bit--2 { width: 12px; height: 12px; background: #E8EEF9; }
+
+/* ---------- Packs: Folie, Streifen, Karten ---------- */
+.packroom__table.is-closed { grid-template-columns: minmax(0, 1fr); }
+.packroom__table.is-closed > div { display: grid; justify-items: center; }
+.packroom__table { align-items: center; min-height: clamp(210px, 27vw, 400px); perspective: 1400px; }
+.foil { position: relative; width: min(66%, 292px); aspect-ratio: 300 / 430; border-radius: 10px; filter: drop-shadow(-16px 20px 18px rgba(3, 7, 18, .55)); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.foil svg { display: block; width: 100%; height: auto; }
+.foil__body, .foil__top { position: absolute; left: 0; right: 0; }
+.foil__body { bottom: 0; }
+.foil__top { top: 0; transform-origin: 0 100%; }
+.foil .glare { inset: 3% 0; border-radius: 6px; }
+.fx .foil { cursor: grab; }
+.fx .foil.is-held { cursor: grabbing; }
+.fx .foil__top { cursor: ew-resize; }
+.foil--bit { width: var(--w); aspect-ratio: auto; filter: none; }
+.foil--bit > * { position: static; }
+.foil__hint { margin-top: 18px; color: var(--soft); font-size: .9375rem; text-align: center; }
+html:not(.fx) .foil__hint { display: none; }
+.pack--turn { position: relative; touch-action: pan-y; }
+.fx .pack__in { transition: none; }
+.pack__front > .glare { backface-visibility: hidden; }
+
+/* ---------- Album: Karte ziehen, Ablage am unteren Rand ---------- */
+.dock { position: fixed; z-index: 20; left: 50%; bottom: 20px; display: grid; grid-template-columns: repeat(3, 84px); gap: 12px; padding: 14px 16px 12px; border: 1px solid rgba(158, 180, 226, .34); border-radius: 20px; background: #17213B; box-shadow: 0 24px 60px rgba(3, 7, 18, .62); transform: translate(-50%, 0); }
+.dock[hidden] { display: none; }
+.dock p { grid-column: 1 / -1; color: var(--soft); font-size: .9375rem; text-align: center; }
+.dock > div { display: grid; place-items: center; aspect-ratio: 300 / 420; border: 2px dashed #4A5A80; border-radius: 10px; }
+.dock > .is-full { border-style: solid; border-color: transparent; }
+.dock.is-near { border-color: var(--accent); }
+.dragcard { width: var(--w); pointer-events: none; filter: drop-shadow(-14px 22px 16px rgba(3, 7, 18, .6)); }
+.album__grid .is-held, .duel__hand .is-held { opacity: .25; }
+.fx.is-dragging, .fx.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) { .fx .album__grid li:not(.is-missing) .album__card, .fx .duel__hand button { cursor: grab; } }
+@media (min-width: 761px) {
+  .duel__hand { padding: 14px 6px 26px; }
+  .duel__hand li:nth-child(1) { transform: translateY(12px) rotate(-3.2deg); }
+  .duel__hand li:nth-child(2) { transform: rotate(-1deg); }
+  .duel__hand li:nth-child(3) { transform: rotate(1deg); }
+  .duel__hand li:nth-child(4) { transform: translateY(12px) rotate(3.2deg); }
+}
+
+/* ---------- Tür in den nächsten Bereich ---------- */
+.nextup { padding: 0 var(--edge) clamp(40px, 4.6vw, 72px); }
+.nextup a { position: relative; display: grid; align-items: center; max-width: 1320px; min-height: clamp(170px, 17vw, 230px); margin-inline: auto; border: 1px solid var(--rim); border-radius: 22px; background: linear-gradient(170deg, #1B2542, #141D34 70%); text-decoration: none; overflow: hidden; overflow: clip; isolation: isolate; }
+.nextup__pic { position: absolute; z-index: -1; inset: 0 0 0 38%; overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .55) 40%, #000 74%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .55) 40%, #000 74%); }
+.nextup__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+#store .nextup__pic img { object-position: 50% 22%; }
+.nextup__in { display: grid; gap: 8px; width: min(56%, 560px); padding: clamp(22px, 3vw, 44px); }
+.nextup small { color: var(--soft); font-size: .9375rem; }
+.nextup strong { display: flex; align-items: center; gap: 14px; font: 700 clamp(1.75rem, 3.4vw, 2.75rem)/1.05 var(--head); letter-spacing: -.02em; }
+.nextup strong .i { color: var(--accent); transition: transform .35s var(--out); }
+.nextup__text { color: #CBD5E8; line-height: 1.5; }
+@media (hover: hover) { .nextup a:hover strong .i { transform: translateX(9px); } }
+
+/* ---------- Scroll: Zeitachsen im Compositor ---------- */
+.bar::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: linear-gradient(90deg, var(--teal), var(--amber)); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar::after { animation: way linear both; animation-timeline: scroll(root); }
+    .fx .cover__scene { animation: slow linear both; animation-timeline: scroll(root); animation-range: 0 700px; }
+    .fx .cover__copy { animation: lag linear both; animation-timeline: scroll(root); animation-range: 0 700px; }
+    .fx .cover .kpi { animation: lead linear both; animation-timeline: scroll(root); animation-range: 0 700px; }
+    .fx .head__scene .head__photo { animation: slow linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
+    .fx .head__scene .cone { opacity: 1; animation: fade linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
+    /* Fotos liegen tiefer als ihr Rahmen */
+    .fx :is(.fcard__img, .tile__shot, .talk__photo, .talk__pic, .review__pic, .date__pic, .wide, .nextup__pic) > :is(img, .mapart) { scale: 1.12; animation: window linear both; animation-timeline: view(); }
+    .fx .shotline > img { animation: window linear both; animation-timeline: view(); scale: 1.1; }
+    /* Karten kommen von unten an, benachbarte Spalten versetzt */
+    .fx :is(.fcard, .tile, .talk, .reviews li, .formats li, .partners li, .merch li, .gallery li, .odds > div, .match, .dates > li, .feed article) { --far: 34px; animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+    .fx :is(.fcard, .tile, .formats li, .merch li, .gallery li, .odds > div):nth-child(3n + 2) { --far: 62px; }
+    .fx :is(.fcard, .tile, .formats li, .merch li, .gallery li, .odds > div):nth-child(3n) { --far: 90px; }
+    .fx .nextup a { --far: 46px; animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes way { to { transform: scaleX(1); } }
+    @keyframes slow { to { translate: 0 90px; } }
+    @keyframes lag { to { translate: 0 44px; } }
+    @keyframes lead { to { translate: 0 -34px; } }
+    @keyframes fade { 60%, to { opacity: 0; } }
+    @keyframes window { from { translate: 0 -5%; } to { translate: 0 5%; } }
+    @keyframes arrive { from { translate: 0 var(--far); } to { translate: 0 0; } }
+  }
+}
+.talk:has(.award-pick) { z-index: 3; }
+
+/* ---------- Schmal: weniger Leerlauf, Foto neben Text ---------- */
+@media (max-width: 760px) {
+  .cover__do .btn--glass { flex: 1 1 calc(50% - 5px); padding-inline: 10px; font-size: .9375rem; }
+  .mag__cards .fcard:not(.fcard--big, .fcard--teal) { flex-direction: row; }
+  .mag__cards .fcard:not(.fcard--big, .fcard--teal) .fcard__img { flex: none; width: 34%; aspect-ratio: auto; }
+  .mag__cards .fcard:not(.fcard--big, .fcard--teal) .fcard__body { gap: 6px; padding: 14px 16px 14px; }
+  .mag__cards .fcard:not(.fcard--big, .fcard--teal) h3 { font-size: 1.125rem; }
+  .mag__cards .fcard:not(.fcard--big, .fcard--teal) .fcard__meta { gap: 4px 10px; font-size: .875rem; }
+  .foil { width: min(58%, 220px); }
+  .packroom__table { min-height: 0; }
+  .packroom__table.is-closed { min-height: 330px; }
+  .nextup a { align-items: end; min-height: 280px; }
+  .nextup__pic { inset: 0 0 38%; -webkit-mask-image: linear-gradient(to top, transparent, #000 62%); mask-image: linear-gradient(to top, transparent, #000 62%); }
+  .nextup__in { width: 100%; padding: 150px 20px 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar::after { display: none; } }
+@media (forced-colors: active) { .lit, .glare, .cone { display: none; } .nextup a { border: 1px solid; } }
+
+/* ---------- Deck: flacherer Kopf, damit Karten und Pack im ersten Bild liegen ---------- */
+@media (min-width: 761px) {
+  #deck .head > .wrap { padding-block: 34px 26px; }
+  #deck .head h1 { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+  #deck .head p { max-width: 46em; margin-top: 10px; }
+  #deck .relief { width: auto; height: 190px; }
+  .duel__hand { grid-template-columns: repeat(4, minmax(0, clamp(170px, 30svh, 290px))); justify-content: center; }
+  .duel__ask { text-align: center; }
+}
+@media (min-width: 761px) and (max-width: 1040px) { #deck .head p { max-width: 24em; } }
+
+/* ---------- Eingabetafeln: liegen wie die anderen Karten auf einer eigenen Ebene ---------- */
+.buy__in, .wishbox { background: linear-gradient(170deg, #1A2443, #131C34 72%); box-shadow: -12px 18px 34px -20px rgba(3, 7, 18, .7); }
+.buy__in { padding: clamp(20px, 2.4vw, 34px); }
+.wishbox { padding: clamp(16px, 1.8vw, 24px); }
+@media (max-width: 760px) { .arcade__card { justify-content: flex-start; padding-top: 188px; } }
+
+/* ---------- Köpfe auf mittleren Breiten: Text und Foto liegen nebeneinander, nicht übereinander ---------- */
+@media (min-width: 761px) and (max-width: 1239px) {
+  .head:not(.head--low) .head__scene ~ .wrap :is(h1, p) { max-width: 52%; }
+  .head .head__scene .head__photo { width: 50%; }
+  .head h1 { text-wrap: balance; }
+}
+@media (max-width: 1000px) { .cone > img { filter: brightness(1.3) saturate(1.1); } }
+@media (min-width: 761px) and (max-width: 1239px) { .head--low .head__scene ~ .wrap p { max-width: 50%; } }
+/* Schmal liegt die Überschrift auf dem Foto: Das Foto läuft darunter ganz in die Fläche aus. */
+@media (max-width: 760px) {
+  .head__scene .head__photo { height: 250px; }
+  .head__scene { -webkit-mask-image: linear-gradient(#000 92px, rgba(0, 0, 0, .58) 134px, rgba(0, 0, 0, .34) 180px, transparent 250px); mask-image: linear-gradient(#000 92px, rgba(0, 0, 0, .58) 134px, rgba(0, 0, 0, .34) 180px, transparent 250px); }
+  .head--low .head__scene { -webkit-mask-image: linear-gradient(#000 84px, rgba(0, 0, 0, .54) 116px, rgba(0, 0, 0, .34) 160px, transparent 230px); mask-image: linear-gradient(#000 84px, rgba(0, 0, 0, .54) 116px, rgba(0, 0, 0, .34) 160px, transparent 230px); }
+}
+@media (max-width: 760px) { #feed .head__photo { object-position: 50% 92%; } #live .head__photo { object-position: 50% 42%; } #warmup .head__photo { object-position: 60% 66%; } }
+@media (min-width: 761px) and (max-width: 1000px) { .cover__lead { max-width: 56vw; } }
